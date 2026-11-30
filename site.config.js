@@ -15,6 +15,41 @@
 
 const env = name => process.env[name] || process.env[`VUE_APP_${name}`]
 
+// Old-site path -> new page. Each one is redirected with and without the
+// trailing slash (see "redirects" below).
+const OLD_URLS = {
+  '/about-us/': '/',
+  '/services/': '/residential/',
+  '/services/lawn-care/': '/residential/',
+  '/services/mulch-installation/': '/residential/',
+  '/services/hedge-trimming/': '/residential/',
+  '/services/yard-cleanups/': '/residential/',
+  '/gallery/': '/',
+  '/locations/': '/',
+  '/locations/palm-bay-fl/': '/',
+  '/west-melbourne-fl/': '/',
+  '/locations/melbourne-fl/': '/',
+  '/locations/bayside-lakes-fl/': '/',
+  '/malabar-fl/': '/',
+  '/lockmar-fl/': '/',
+  '/blog/': '/',
+  '/category/lawn-care/': '/',
+  '/author/admin2023/': '/',
+  '/contact-us/': '/contact/',
+  '/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl/': '/residential/',
+  '/when-should-you-start-fertilizing-your-florida-lawn/': '/residential/',
+  '/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/': '/residential/',
+  '/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm/': '/residential/',
+  '/trulawns-professional-mulch-spreading-service/': '/residential/',
+  '/yard-cleanup-service-near-me-in-brevard-county/': '/residential/',
+  '/good-hedge-plants-for-florida-a-trulawns-guide/': '/residential/',
+  '/searching-for-the-best-shrub-trimming-service-near-me/': '/residential/',
+  '/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl/': '/residential/',
+  '/when-to-mow-new-sod-first-mow-timing-and-tips/': '/residential/',
+  '/palm-bay-lawn-service-expert-lawn-care-maintenance/': '/',
+  '/professional-hedge-trimming-in-palm-bay-florida/': '/residential/'
+}
+
 module.exports = {
   site: {
     // Production address: https, no trailing slash. Canonical links, the
@@ -46,10 +81,9 @@ module.exports = {
     },
     email: 'trulawnsfl@gmail.com',
 
-    // Service-area business: the site shows "Palm Bay, FL" only.
-    // TODO: confirm with Tim whether the street address should ever be
-    // public. While publish is false it is not output anywhere: not on the
-    // pages, not in the schema.
+    // Service-area business: the site shows "Palm Bay, FL" only. The street
+    // address is Tim's home, so it stays private: while publish is false it
+    // is not output anywhere (not on the pages, not in the schema).
     address: {
       street: '256 Wavecrest Ave NE',
       city: 'Palm Bay',
@@ -61,18 +95,22 @@ module.exports = {
     },
     county: 'Brevard County',
 
-    // Towns served, in the order shown. [TIM: confirm towns] appears next
-    // to the list on the site until this list is confirmed; then set
-    // areaServedConfirmed to true.
-    areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Bayside Lakes', 'Malabar', 'Lockmar Estates'],
-    areaServedConfirmed: false,
+    // Towns served, in the order shown (confirmed by Tim). If
+    // areaServedConfirmed is false, areaServedNote shows next to the list.
+    areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'],
+    areaServedConfirmed: true,
     areaServedNote: '[TIM: confirm towns]',
 
-    // Opening hours. Shown on the contact page and given to search engines
-    // once set, e.g. { days: ['Monday', …, 'Friday'], opens: '08:00', closes: '17:00', text: 'Mon–Fri, 8 am – 5 pm' }
-    hours: { text: '[TIM: business hours]' },
-    foundedYear: null,
-    yearsNote: '[TIM: years in business]',
+    // Opening hours. "text" is shown in the footer and on the contact page;
+    // days/opens/closes go to search engines (openingHoursSpecification).
+    hours: {
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '07:00',
+      closes: '17:00',
+      text: 'Monday–Friday, 7:00 AM–5:00 PM. Closed Saturday and Sunday.'
+    },
+    // Shown as "since 2018" (never a number of years, which goes out of date)
+    foundedYear: 2018,
     licensedInsured: true,
 
     // Profiles that are the same business (schema.org sameAs). Placeholders
@@ -127,11 +165,10 @@ module.exports = {
 
   // Old-site URLs -> new pages, written to _redirects (Cloudflare Pages) with
   // an nginx version in a comment. 301 keeps the old pages' Google ranking.
-  // TODO: fill in from the old site's URL list, e.g.
-  //   { from: '/services', to: '/residential/' },
-  //   { from: '/commercial-services', to: '/commercial/' },
-  //   { from: '/contact-us', to: '/contact/' },
-  redirects: [],
+  redirects: Object.entries(OLD_URLS).flatMap(([from, to]) => [
+    { from, to, status: 301 },
+    { from: from.replace(/\/$/, ''), to, status: 301 }
+  ]),
 
   build: {
     // Widths each photo is made at (WebP); the browser picks the right one

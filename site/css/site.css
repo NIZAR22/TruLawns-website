@@ -692,3 +692,4 @@ mark.placeholder {
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .door:hover .door__title .icon { transform: none; }
 }
+.nowrap { white-space: nowrap; }

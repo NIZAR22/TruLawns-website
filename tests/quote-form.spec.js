@@ -10,7 +10,7 @@ const QuoteForm = require('../site/js/quote-form')
 function formHtml () {
   const partial = fs.readFileSync(path.join(__dirname, '../site/partials/quote-form.html'), 'utf8')
   return partial
-    .replace(/\{\{#each data\.services\.residential\}\}[\s\S]*?\{\{\/each\}\}/, '<label class="choice"><input type="checkbox" name="services" value="Lawn mowing"> Lawn mowing</label>')
+    .replace(/\{\{#each data\.services\.residential\}\}[\s\S]*?\{\{\/each\}\}/, '<label class="choice"><input type="checkbox" name="services" value="Lawn care and mowing"> Lawn care and mowing</label>')
     .replace(/\{\{icon [^}]*\}\}/g, '')
     .replace(/\{\{forms\.quote\.emailjs\.publicKey\}\}/, 'pk_test')
     .replace(/\{\{forms\.quote\.emailjs\.serviceId\}\}/, 'service_test')
@@ -53,7 +53,7 @@ const valid = {
   phone_number: '(321) 555-0100',
   property_type: 'Home',
   address: '12 Palm Ct, Palm Bay',
-  services: ['Lawn mowing'],
+  services: ['Lawn care and mowing'],
   message: 'Front and back yard, every other week.'
 }
 
@@ -78,7 +78,7 @@ describe('normal submit', () => {
       phone_number: '(321) 555-0100',
       property_type: 'Home',
       address: '12 Palm Ct, Palm Bay',
-      services: 'Lawn mowing',
+      services: 'Lawn care and mowing',
       'g-recaptcha-response': 'captcha-token'
     })
     // The honeypot is never sent

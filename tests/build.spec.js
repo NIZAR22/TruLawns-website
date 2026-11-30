@@ -51,7 +51,15 @@ test('structured data is a LocalBusiness with both services and no street addres
     const business = json['@graph'].find(n => n['@type'] === 'LocalBusiness')
     expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', url: `${config.site.url}/` })
     expect(business.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Palm Bay', addressRegion: 'FL', addressCountry: 'US' })
-    expect(business.areaServed.map(a => a.name)).toContain('Palm Bay, FL')
+    expect(business.areaServed.map(a => a.name)).toEqual(
+      ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'].map(t => `${t}, FL`))
+    expect(business.openingHoursSpecification).toEqual([{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '07:00',
+      closes: '17:00'
+    }])
+    expect(business.foundingDate).toBe('2018')
     expect(business).not.toHaveProperty('aggregateRating')
     // Placeholders never reach search engines
     expect(JSON.stringify(json)).not.toMatch(/\[TIM:|TODO/)
@@ -103,6 +111,26 @@ test('nothing mentions an AI receptionist, 24/7 answering or Facebook posting', 
   for (const html of Object.values(pages)) {
     expect(text(html)).not.toMatch(/receptionist|24\/7|\bAI\b|answering service|facebook post/i)
   }
+})
+
+test('confirmed facts show on the pages; contracts are never mentioned', () => {
+  expect(text(pages['/'])).toContain('Serving Brevard since 2018')
+  expect(text(pages['/contact/'])).toContain('Monday–Friday, 7:00 AM–5:00 PM. Closed Saturday and Sunday.')
+  expect(text(pages['/commercial/'])).toContain('Schedules set around your property')
+  for (const html of Object.values(pages)) {
+    expect(text(html)).not.toMatch(/contract|agreement|\d+ years/i)
+    expect(text(html)).not.toMatch(/confirm towns|business hours|years in business|mowing schedule|visit frequency|contract terms/)
+  }
+})
+
+test('old-site URLs redirect 301, with and without the trailing slash', () => {
+  const lines = fs.readFileSync(path.join(out, '_redirects'), 'utf8').split(/\r?\n/)
+  for (const rule of ['/contact-us/ /contact/ 301', '/contact-us /contact/ 301', '/services/lawn-care /residential/ 301', '/about-us / 301']) {
+    expect(lines).toContain(rule)
+  }
+  expect(lines.filter(l => l.startsWith('/') && l.endsWith(' 301'))).toHaveLength(60)
+  // nginx copy: one rule per old page
+  expect(lines.filter(l => l.startsWith('# location '))).toHaveLength(30)
 })
 
 test('sitemap lists the five pages; robots and redirects files exist', () => {

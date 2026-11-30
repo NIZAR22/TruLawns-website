@@ -6,7 +6,7 @@
 module.exports = {
   residential: [
     {
-      name: 'Lawn mowing',
+      name: 'Lawn care and mowing',
       icon: 'mower',
       text: 'Mowing, edging, string trimming and blowing off walks and drives, on a regular schedule.'
     },
@@ -21,17 +21,17 @@ module.exports = {
       text: 'Small trees and palms trimmed and kept clear of the house.'
     },
     {
-      name: 'Mulch',
+      name: 'Mulch installation',
       icon: 'beds',
       text: 'Fresh mulch spread in garden beds and planting areas.'
     },
     {
-      name: 'Yard cleanups',
+      name: 'Yard cleanups and leaf removal',
       icon: 'leaf',
-      text: 'Leaves and debris hauled off, and overgrown yards brought back into shape.'
+      text: 'Leaves raked and hauled off, debris cleared, and overgrown yards brought back into shape.'
     },
     {
-      name: 'Sod',
+      name: 'Sod installation',
       icon: 'sod',
       text: 'New sod laid where a lawn is bare or damaged.'
     }

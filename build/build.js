@@ -340,8 +340,13 @@ function redirects (config) {
   for (const rule of rules) lines.push(`${rule.from} ${rule.to} ${rule.status || 301}`)
   if (!rules.length) lines.push('# (no redirects yet)')
   lines.push('', '# nginx equivalent (inside the server { } block):', '#')
+  // One nginx rule covers both "/page" and "/page/", so pairs collapse to one
+  const seen = new Set()
   for (const rule of rules) {
-    const from = rule.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const bare = rule.from.length > 1 ? rule.from.replace(/\/$/, '') : rule.from
+    if (seen.has(bare)) continue
+    seen.add(bare)
+    const from = bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     lines.push(`# location ~* ^${from}/?$ { return ${rule.status || 301} ${rule.to}; }`)
   }
   if (!rules.length) lines.push('# location ~* ^/old-page/?$ { return 301 /new-page/; }')
