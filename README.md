@@ -1,213 +1,85 @@
-# Tru Lawns Website
+# Tru Lawns website
 
-A single-page website for Tru Lawns, a lawn care company in Palm Bay and Brevard County, Florida, built with Vue.js 2.7 and Vuetify 2.6. Served by GitHub Pages at [nizar22.github.io/TruLawns-website](https://nizar22.github.io/TruLawns-website/) until [trulawnsfl.com](https://trulawnsfl.com) points here.
+The website for Tru Lawns, Tim Jackson's lawn-care business in Palm Bay, FL: [trulawnsfl.com](https://trulawnsfl.com).
 
-## 🚀 Features
+Plain static HTML built by a small Node script. No framework runs in the browser; only the quote page loads JavaScript (one 9 KB file).
 
-- **Easy to Read**: Large text and buttons, colors chosen for WCAG AA contrast
-- **Responsive Layout**: Works on phones, tablets and desktops; phones and tablets get a menu button
-- **Services**: Lawn care, mulch, hedge and tree trimming, yard cleanups and sod, with the towns served
-- **Customer Reviews**: Reviews from customers, with a link to the Google listing
-- **Free Estimate Form**: Sends requests by email through EmailJS, protected by reCAPTCHA
-- **Contact Information**: Phone, email, map with directions, and call buttons throughout
-- **SEO and Link Previews**: Meta description, Open Graph tags with a preview image, Schema.org LandscapingBusiness data, robots.txt and sitemap.xml
-- **Accessibility**: Labels on icon-only buttons, keyboard-reachable navigation, reduced motion respected
+## Pages
 
-## 🛠️ Technology Stack
+| URL | Page |
+|---|---|
+| `/` | Home: who Tru Lawns is, the two paths (homes / businesses), reviews, service area |
+| `/residential/` | Lawn care for homes |
+| `/commercial/` | Lawn care for HOAs, businesses and rental properties |
+| `/quote/` | Free quote form |
+| `/contact/` | Call, text, email, hours |
+| `/404.html` | Page not found |
 
-- **Vue.js 2.7**: Progressive JavaScript framework (Options API)
-- **Vuetify 2.6**: Material Design components, loaded à la carte by vuetify-loader so only the components in use are bundled
-- **EmailJS + reCAPTCHA v2**: Free estimate form delivery and spam protection
-- **Vue CLI 5**: Build tool and development server
-- **Jest + Vue Test Utils**: Unit tests
-- **GitHub Actions + GitHub Pages**: Automatic deployment
+Every page has the call/text/email options (top strip on desktop, a bar at the bottom on phones), links to both service pages and the quote form, and the service-area section.
 
-## 📁 Project Structure
+## Change business details
 
-```
-TruLawns Website/
-├── .github/workflows/
-│   └── deploy.yml           # Lint, test, build and publish on every push to main
-├── public/
-│   ├── index.html           # HTML shell: meta tags, link previews, structured data
-│   ├── favicon.ico          # Browser tab icon
-│   ├── apple-touch-icon.png # Phone home-screen icon
-│   └── og-image.png         # Link preview image (Facebook, text messages)
-├── src/
-│   ├── assets/              # Logo, hero photo, services photo
-│   ├── components/          # One component per page section
-│   │   ├── HeroSection.vue
-│   │   ├── AboutServices.vue
-│   │   ├── ReviewsSection.vue
-│   │   ├── EstimateForm.vue
-│   │   ├── ContactSection.vue
-│   │   └── Footer.vue
-│   ├── config/
-│   │   ├── business.js      # Phone, email, address, hours, service area: edit business details here
-│   │   ├── services.js      # Services listed on the page and offered in the estimate form
-│   │   └── reviews.js       # Customer reviews
-│   ├── styles/
-│   │   └── theme.css        # Brand color variables, focus outline, reduced motion
-│   ├── plugins/
-│   │   └── vuetify.js       # Vuetify setup and theme colors
-│   ├── utils/
-│   │   └── format.js        # Phone, email and opening-hours formatting
-│   ├── App.vue              # Page layout, navigation and scrolling
-│   └── main.js              # Application entry point
-├── tests/unit/              # Jest unit tests
-├── package.json             # Dependencies and scripts
-├── vue.config.js            # Vue CLI configuration
-└── README.md                # This file
-```
+Almost everything lives in **`site.config.js`**: name, phone, email, towns served, hours, profile links, form keys and old-site redirects. Change something there and it changes on every page, in the footer, the contact bar and the search-engine data.
 
-## 🚀 Quick Start
+- **Phone:** set both `e164` (`+13215497011`, used in links) and `display` (`(321) 549-7011`, what people see). It must match the Google Business Profile exactly.
+- **Placeholders:** anything still to confirm is written `[TIM: …]`. It shows highlighted in yellow on the page and is left out of the search-engine data. Each build lists all the remaining ones.
+- **Services and reviews:** `site/data/services.js` and `site/data/reviews.js`.
+- **Page text:** `site/pages/` (one file per page) and `site/partials/` (shared pieces such as the header, footer and quote form).
+- **Colors and type:** `site/css/site.css`, following `DESIGN.md`.
 
-### Prerequisites
+## Build and preview
 
-- Node.js 22 (the version the deploy workflow uses)
-- npm 10
-
-### Installation
-
-1. **Clone the project** and open its folder
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start development server**
-   ```bash
-   npm run serve
-   ```
-   The site opens at `http://localhost:8080`. The development server uses Google's reCAPTCHA test key, so the form works without your own keys (sending still needs the EmailJS ones).
-
-### Production Build
-
-The estimate form needs four keys at build time. Put them in a `.env` file in the project folder (it's ignored by git):
-
-```
-VUE_APP_EMAILJS_PUBLIC_KEY=...
-VUE_APP_EMAILJS_SERVICE_ID=...
-VUE_APP_EMAILJS_TEMPLATE_ID=...
-VUE_APP_RECAPTCHA_SITE_KEY=...
-```
-
-Then:
+Needs Node.js 20 or newer.
 
 ```bash
-npm run build
+npm install
+npm run serve        # development build, then http://localhost:8080
+npm test             # quote-form and build checks
+npm run lint
+npm run build        # production build into dist/
 ```
 
-The built files go to `dist/`. The build stops with an error if any key is missing, rather than shipping a form that can't send.
+`npm run serve` uses Google's test reCAPTCHA key, and its robots.txt keeps search engines out. `npm run build` stops if any form key is still `TODO_…`.
 
-## ⚙️ Configuration
+### Form keys
 
-### Business Details
+The quote form sends through [EmailJS](https://www.emailjs.com) and checks [reCAPTCHA v2](https://www.google.com/recaptcha/admin). Put the keys in `site.config.js`, or in a `.env` file next to it (git ignores it):
 
-The phone number, email, Facebook URL, Google reviews link, service area, office address, opening hours and founding year live in **`src/config/business.js`**. Every page section, the link-preview tags and the search-engine data read from that file, so change them there only.
+```
+EMAILJS_PUBLIC_KEY=...
+EMAILJS_SERVICE_ID=...
+EMAILJS_TEMPLATE_ID=...
+RECAPTCHA_SITE_KEY=...
+```
 
-- Leaving `facebookUrl` empty hides the footer's Facebook button.
-- While `hours` is `null`, the site and the search-engine data leave opening hours out.
-- Setting `foundedYear` adds "since <year>" to the footer and the search-engine data.
+In EmailJS:
 
-Services are in **`src/config/services.js`** (the services section and the estimate form's choices) and reviews in **`src/config/reviews.js`**.
+- Turn on **"Enable reCAPTCHA V2 verification"** in the template's settings, with the reCAPTCHA **secret** key.
+- Make the template use these fields: `{{from_name}}`, `{{contact_method}}`, `{{phone_number}}`, `{{reply_to}}`, `{{property_type}}`, `{{address}}`, `{{services}}`, `{{message}}` and `{{page_url}}`.
 
-### Styling
+### Quote form spam protection
 
-- **Colors**: The brand palette comes from the Tru Lawns logo green and the gold of their old site. Brand colors are set once in `src/plugins/vuetify.js` (`primary` green `#166C46`, `secondary` deep green `#0F4A30`, `accent` gold `#F9AE29`, `cta` button green `#187A4F`). `src/styles/theme.css` maps them to `--color-*` variables and adds the grays and neutrals (`--color-gray-dark` charcoal `#2F3539` for the footer, `--color-background` light gray `#ECEFEF` for alternating sections, `--color-light` off-white, `--color-border`, …). Components use the variables or Vuetify classes (`primary--text`, `color="cta"`), never hex values. Use `accent` for borders, stars and indicators, or with dark text: gold text on white is only 1.9:1, below WCAG AA. Check that a new color keeps text at 4.5:1 contrast or more.
-- **Photos**: Replace `src/assets/hero.jpg` (the wide photo behind the header and hero) or `src/assets/services.jpg` (the photo in the services section).
-- **Icons**: Material Design Icons 7.4.47 from jsDelivr, pinned with an integrity hash in `public/index.html`. To change the version, update both the URL and the hash.
+`site/js/quote-form.js` stops spam in five layers. Each is explained in the file.
 
-## 📱 Responsive Design
+1. **Honeypot:** a hidden field. If it's filled in, the form fakes a success and sends nothing.
+2. **Time trap:** sends within 3 seconds of the page loading are refused.
+3. **Content checks:** messages with more than 2 links, and names with no letters, are refused.
+4. **Submit lock:** the button is disabled while sending, and the same browser can't send again within 60 seconds.
+5. **reCAPTCHA v2:** verified by EmailJS on its server. This is the only layer a bot can't skip by calling EmailJS directly.
 
-The website is fully responsive with breakpoints:
-- **Mobile**: < 600px
-- **Tablet**: 600px - 960px (menu button instead of the navigation buttons)
-- **Desktop**: > 960px
+## Deploying
 
-## ♿ Accessibility Features
+- **GitHub Pages:** `.github/workflows/deploy.yml` lints, tests, builds and publishes `dist/` to GitHub Pages on every push to `main`. It currently publishes the preview at [nizar22.github.io/TruLawns-website](https://nizar22.github.io/TruLawns-website/), so it builds with `BASE_PATH=/TruLawns-website/`.
+- **Cloudflare Pages:** set the build command to `npm run build`, the output folder to `dist`, and the four keys as environment variables. `dist/_redirects` (old-site 301s, with an nginx version in a comment) and `dist/_headers` (caching and security headers) are picked up automatically.
 
-- **Contrast**: Text and button colors chosen to meet WCAG AA (4.5:1 for normal text)
-- **Large Text**: Most text is 20px or larger
-- **Touch Targets**: Large buttons throughout
-- **Screen Readers**: Labels on icon-only buttons and form fields, a titled map, and the current section marked in the navigation
+## Project layout
 
-## 🔧 Development
-
-### Available Scripts
-
-- `npm run serve` - Start development server
-- `npm run build` - Build for production
-- `npm run lint` - Check code style (reports problems, changes nothing)
-- `npm run lint:fix` - Fix the code-style problems that can be fixed automatically
-- `npm run test:unit` - Run unit tests (`npm run test:watch` reruns them on changes)
-- `npm run deploy` - Manual deploy to GitHub Pages (normally not needed, see [Deployment](#-deployment))
-
-### Code Style
-
-- **Vue 2 Options API**: Using data, methods, computed, mounted
-- **Vuetify Components**: Proper component usage and theming
-- **ESLint**: Standard style with Vue rules
-- **Comments**: JSDoc comments on methods
-
-## 📈 SEO Features
-
-- **Meta Tags**: Title, description and canonical link
-- **Link Previews**: Open Graph and Twitter tags with a 1200x630 preview image
-- **Structured Data**: Schema.org LandscapingBusiness (name, phone, email, address, service area, hours), generated from `src/config/business.js` at build time
-- **robots.txt and sitemap.xml**: Generated at build time from `siteUrl`
-- **Performance**: Only the Vuetify components in use are bundled; the estimate form and map load after the page shows
-
-## 🚀 Deployment
-
-Pushing to `main` deploys the site. The GitHub Actions workflow (`.github/workflows/deploy.yml`) installs dependencies, runs lint and unit tests, builds, and publishes `dist/` to the `gh-pages` branch, which GitHub Pages serves at `nizar22.github.io/TruLawns-website/`.
-
-The workflow reads the four form keys from repository variables (Settings > Secrets and variables > Actions > Variables), using the same names as in `.env`. They end up in the public JavaScript anyway, so they're variables rather than secrets.
-
-**Custom domain**: To serve the site at `trulawnsfl.com`, add a `public/CNAME` file containing `trulawnsfl.com`, change `PUBLIC_PATH` in the workflow to `/`, and point the domain's DNS at GitHub Pages.
-
-**Manual fallback**: `npm run deploy` builds on your machine (with the keys from `.env`) and publishes to `gh-pages`. It refuses to run with uncommitted changes, so what goes live always matches git. For the project-page address, run it with `PUBLIC_PATH=/TruLawns-website/` set.
-
-## 🔍 Performance Optimization
-
-- **Code Splitting**: Vue, Vuetify and app code in separate chunks for better caching; the estimate form in its own
-- **Tree-shaking**: vuetify-loader bundles only the Vuetify components in use
-- **Lazy Loading**: The map loads when it nears the screen
-- **Minification**: JavaScript, CSS and HTML minified in production; `console.log` removed, errors kept
-
-## 🐛 Troubleshooting
-
-1. **Build stops with "Missing VUE_APP_…"**: Add the listed keys to `.env` (local builds) or the repository variables (GitHub Actions).
-
-2. **Port already in use**:
-   ```bash
-   npm run serve -- --port 8081
-   ```
-
-3. **Dependencies issues**:
-   ```bash
-   rm -rf node_modules
-   npm ci
-   ```
-
-## 📞 Contact
-
-- **Email**: trulawnsfl@gmail.com
-- **Phone**: (321) 549-7011
-
-## 📄 License
-
-This project is proprietary software for Tru Lawns.
-
-## 🔄 Updates
-
-To update the website:
-
-1. **Update content** in `src/config/` (contact details, hours, services, reviews) or in the section components (text, photos)
-2. **Test changes** with `npm run serve`, `npm run lint` and `npm run test:unit`
-3. **Commit and push to `main`**; the site deploys automatically
-
----
-
-*Professional lawn care in Palm Bay and Brevard County, Florida*
+```
+site.config.js     business details, keys, redirects (client-specific)
+site/              pages, partials, layout, data, CSS, JS, images, icons, fonts
+build/             build script, template renderer, schema, placeholders, dev server
+tests/             Jest tests: quote form (jsdom) and built output
+PRODUCT.md         who the site is for and what it must never claim
+DESIGN.md          colors, type, components
+TEMPLATE-NOTES.md  what's reusable for other client sites
+```

@@ -1,0 +1,77 @@
+---
+title: Lawn Mowing Service in Palm Bay, FL | Tru Lawns
+description: Regular lawn mowing, edging and trimming for Palm Bay homes, plus hedges, palms, mulch, sod and yard cleanups. Free quotes. Call or text (321) 549-7011.
+service: residential
+bodyClass: residential
+---
+<section class="page-hero" aria-labelledby="page-heading">
+  <div class="wrap page-hero__inner">
+    <div class="page-hero__text">
+      <p class="crumbs"><a href="{{link "/"}}">Home</a> / For your home</p>
+      <h1 id="page-heading">Lawn mowing service for Palm Bay homes</h1>
+      <p class="lede">Your lawn mowed, edged and trimmed on a regular schedule, and the rest of the yard kept neat. One crew and one phone number for everything.</p>
+      <div class="actions">
+        <a class="btn btn-gold btn-lg" href="{{link "/quote/"}}?property_type=Home">Get a free quote {{icon arrow}}</a>
+        <a class="btn btn-outline-light btn-lg" href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a>
+      </div>
+    </div>
+    <figure class="page-hero__photo">
+      {{img front-lawn alt="A freshly mowed front lawn with trimmed shrubs, palms and red crotons in front of a Florida home" sizes="(min-width: 64em) 40vw, 100vw" priority="true"}}
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="services-heading">
+  <div class="wrap">
+    <h2 id="services-heading">What we do for homes</h2>
+    <ul class="service-list">
+      {{#each data.services.residential}}
+      <li>
+        {{icon this.icon class="icon service-list__icon"}}
+        <h3>{{this.name}}</h3>
+        <p>{{this.text}}</p>
+      </li>
+      {{/each}}
+    </ul>
+    <p class="note">How often: [TIM: mowing schedule options, e.g. weekly or every other week]</p>
+  </div>
+</section>
+
+<section class="section steps-section" aria-labelledby="steps-heading">
+  <div class="wrap">
+    <h2 id="steps-heading">How it works</h2>
+    <ol class="steps">
+      <li>
+        <h3>Tell us about the yard</h3>
+        <p>Call, text or <a href="{{link "/quote/"}}?property_type=Home">send the quote form</a>. Tell us the address and what you need.</p>
+      </li>
+      <li>
+        <h3>Get a free quote</h3>
+        <p>We look at the property and give you a price. The quote costs nothing.</p>
+      </li>
+      <li>
+        <h3>We put you on the schedule</h3>
+        <p>You get a regular visit, and we clean the clippings off walks and drives before we leave.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section reviews" aria-labelledby="reviews-heading">
+  <div class="wrap">
+    <h2 id="reviews-heading">What homeowners say</h2>
+    <div class="reviews__grid">
+      {{#each data.reviews.home}}{{> review}}{{/each}}
+    </div>
+    {{> reviews-more}}
+  </div>
+</section>
+
+<section class="section crosslink" aria-label="Commercial lawn care">
+  <div class="wrap">
+    <p>Manage an HOA, a business or rental properties? See <a href="{{link "/commercial/"}}">commercial lawn care</a>.</p>
+  </div>
+</section>
+
+{{> service-area}}
+{{> closing-cta}}

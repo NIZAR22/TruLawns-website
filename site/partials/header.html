@@ -1,0 +1,35 @@
+<!-- Desktop: a strip with every way to reach Tru Lawns, then logo, pages and the quote button.
+     Phones: logo, quote button and a menu; call/text/email live in the bar at the bottom. -->
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap topbar__inner">
+      <p class="topbar__where">{{icon pin}} Lawn care in {{business.address.city}}, {{business.address.region}} and {{business.county}}</p>
+      <ul class="topbar__contact" aria-label="Contact {{business.name}}">
+        <li><a href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a></li>
+        <li><a href="sms:{{business.phone.e164}}">{{icon text}} Text</a></li>
+        <li><a href="mailto:{{business.email}}">{{icon mail}} {{business.email}}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap masthead">
+    <a class="brand" href="{{link "/"}}">
+      {{img logo-light alt="Tru Lawns Turf and Landscape, home" sizes="200px" class="brand__logo" eager="true"}}
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {{#each nav}}<li><a href="{{link this.url}}"{{current this.url}}>{{this.label}}</a></li>{{/each}}
+      </ul>
+    </nav>
+    <a class="btn btn-gold masthead__quote" href="{{link "/quote/"}}"{{current "/quote/"}}>Free quote</a>
+    <details class="menu">
+      <summary aria-label="Menu">{{icon menu class="icon menu__open"}}{{icon close class="icon menu__close"}}<span class="menu__label">Menu</span></summary>
+      <nav class="menu__panel" aria-label="Main">
+        <ul>
+          <li><a href="{{link "/"}}"{{current "/"}}>Home</a></li>
+          {{#each nav}}<li><a href="{{link this.url}}"{{current this.url}}>{{this.label}}</a></li>{{/each}}
+          <li><a href="{{link "/quote/"}}"{{current "/quote/"}}>Free quote</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
