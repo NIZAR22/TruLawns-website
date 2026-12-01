@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{site.language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{page.title}}</title>
+<meta name="description" content="{{page.description}}">
+<link rel="canonical" href="{{page.canonical}}">
+{{#if page.noindex}}<meta name="robots" content="noindex">{{/if}}
+<meta name="theme-color" content="{{site.themeColor}}">
+<meta name="format-detection" content="telephone=no">
+
+<link rel="icon" href="{{link "/favicon.ico"}}" sizes="48x48">
+<link rel="icon" href="{{link "/icon-192.png"}}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{{link "/apple-touch-icon.png"}}">
+
+<!-- Link previews (Facebook, text messages, other sites) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{business.name}}">
+<meta property="og:locale" content="{{site.locale}}">
+<meta property="og:title" content="{{page.title}}">
+<meta property="og:description" content="{{page.description}}">
+<meta property="og:url" content="{{page.canonical}}">
+<meta property="og:image" content="{{site.url}}/{{site.ogImage}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{business.name}} logo">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preload" href="{{link "/fonts/archivo-latin.woff2"}}" as="font" type="font/woff2" crossorigin>
+{{{styles}}}
+
+<!-- Business details for search engines, built from site.config.js -->
+<script type="application/ld+json">{{{schema}}}</script>
+</head>
+<body class="page-{{page.bodyClass}}">
+<a class="skip-link" href="#main">Skip to content</a>
+{{> header}}
+<main id="main" tabindex="-1">
+{{{content}}}
+</main>
+{{> footer}}
+{{> contact-bar}}
+{{{scripts}}}
+</body>
+</html>

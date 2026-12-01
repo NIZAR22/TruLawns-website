@@ -1,0 +1,82 @@
+---
+title: Commercial Lawn Care in Palm Bay & Brevard County | Tru Lawns
+description: Commercial lawn care for HOA common areas, retail and office properties and rentals in Palm Bay and Brevard County. Recurring schedule, one point of contact.
+service: commercial
+bodyClass: commercial
+---
+<section class="page-hero" aria-labelledby="page-heading">
+  <div class="wrap page-hero__inner">
+    <div class="page-hero__text">
+      <p class="crumbs"><a href="{{link "/"}}">Home</a> / For businesses and properties</p>
+      <h1 id="page-heading">Commercial lawn care in Palm Bay and {{business.county}}</h1>
+      <p class="lede">Grounds maintenance for HOA common areas, retail and office properties, and rental homes. A set schedule, the same standard every visit, and one person to call: {{business.owner}}.</p>
+      <div class="actions">
+        <a class="btn btn-gold btn-lg" href="{{link "/quote/"}}?property_type=Commercial">Request a commercial quote {{icon arrow}}</a>
+        <a class="btn btn-outline-light btn-lg" href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a>
+      </div>
+    </div>
+    <figure class="page-hero__photo">
+      {{img crew-hoa-yard alt="Three Tru Lawns crew members in red company shirts on a freshly mowed lawn, next to an Oak Grove HOA Yard of the Month sign" sizes="(min-width: 64em) 40vw, 100vw" priority="true"}}
+      <figcaption>The crew with an Oak Grove HOA Yard of the Month sign.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="properties-heading">
+  <div class="wrap">
+    <h2 id="properties-heading">Properties we maintain</h2>
+    <ul class="service-list service-list--three">
+      {{#each data.services.commercial}}
+      <li>
+        {{icon this.icon class="icon service-list__icon"}}
+        <h3>{{this.name}}</h3>
+        <p>{{this.text}}</p>
+      </li>
+      {{/each}}
+    </ul>
+    <p class="note">Mowing, edging, string trimming and blowing on every visit. Hedges, palms, mulch and cleanups too: ask about adding them.</p>
+  </div>
+</section>
+
+<section class="section expect" aria-labelledby="expect-heading">
+  <div class="wrap">
+    <h2 id="expect-heading">What property managers can count on</h2>
+    <dl class="expect__list">
+      <div>
+        <dt>{{icon calendar}} A recurring schedule</dt>
+        <dd>Schedules set around your property, so you're not chasing anyone to show up.</dd>
+      </div>
+      <div>
+        <dt>{{icon person}} One point of contact</dt>
+        <dd>{{business.owner}} owns the company and works with the crew. Call or text {{business.phone.display}} about anything on the property.</dd>
+      </div>
+      <div>
+        <dt>{{icon shield}} Licensed and insured</dt>
+        <dd>Need a certificate of insurance for your files or your board? Ask and we'll send it.</dd>
+      </div>
+      <div>
+        <dt>{{icon text}} We tell you what we see</dt>
+        <dd>If we notice something on the property that needs your attention, we tell you.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="section reviews" aria-labelledby="reviews-heading">
+  <div class="wrap">
+    <h2 id="reviews-heading">From our customers</h2>
+    <div class="reviews__grid reviews__grid--two">
+      {{#each data.reviews.business}}{{> review}}{{/each}}
+    </div>
+    {{> reviews-more}}
+  </div>
+</section>
+
+<section class="section crosslink" aria-label="Residential lawn care">
+  <div class="wrap">
+    <p>Looking for lawn care at your own home? See <a href="{{link "/residential/"}}">residential lawn care</a>.</p>
+  </div>
+</section>
+
+{{> service-area}}
+{{> closing-cta}}

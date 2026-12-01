@@ -1,30 +1,12 @@
 module.exports = {
   root: true,
-  env: {
-    node: true
-  },
-  // Extends the Vue and Standard style guides
-  // Standard provides opinionated but reasonable JavaScript rules
-  extends: [
-    'plugin:vue/essential',
-    '@vue/standard'
-  ],
-  // Use babel-eslint parser to understand modern JavaScript syntax
-  parserOptions: {
-    parser: 'babel-eslint'
-  },
-  // Custom rules - adjust these based on your preferences
+  // Copied as-is from NIZAR22/mbs-forms (frontend/mbs-form.js); kept identical
+  // so updates are a straight copy, so it isn't held to this repo's style.
+  ignorePatterns: ['site/js/mbs-form.js'],
+  extends: ['standard'],
+  parserOptions: { ecmaVersion: 2021 },
+  env: { node: true, browser: true, jest: true },
   rules: {
-    // Allow console.log during development, warn in production builds
-    'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off'
-  },
-  // Unit tests run under Jest, which provides describe/it/expect/jest as globals
-  overrides: [
-    {
-      files: ['tests/**/*.js'],
-      env: {
-        jest: true
-      }
-    }
-  ]
+    'no-console': 'warn'
+  }
 }

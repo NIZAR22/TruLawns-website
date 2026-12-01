@@ -1,0 +1,40 @@
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__brand">
+      <p class="site-footer__name">{{business.name}}</p>
+      <p>Lawn care for homes and properties in {{business.address.city}}, {{business.address.region}} and {{business.county}}.</p>
+      {{#if business.licensedInsured}}<p class="site-footer__badge">{{icon shield}} Licensed and insured</p>{{/if}}
+    </div>
+
+    <div>
+      <h2 class="site-footer__heading">Get in touch</h2>
+      <ul class="site-footer__list">
+        <li><a href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a></li>
+        <li><a href="sms:{{business.phone.e164}}">{{icon text}} Text {{business.phone.display}}</a></li>
+        <li><a href="mailto:{{business.email}}">{{icon mail}} <span class="break-at">{{business.email}}</span></a></li>
+        <li>{{icon pin}} {{business.address.city}}, {{business.address.region}}</li>
+        <li>{{icon clock}} {{> hours}}</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="site-footer__heading">Services</h2>
+      <ul class="site-footer__list">
+        <li><a href="{{link "/residential/"}}">Residential lawn care</a></li>
+        <li><a href="{{link "/commercial/"}}">Commercial lawn care</a></li>
+        <li><a href="{{link "/quote/"}}">Free quote</a></li>
+        <li><a href="{{link "/contact/"}}">Contact</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="site-footer__heading">Service area</h2>
+      <p>{{#each business.areaServed}}{{#if @index}} · {{/if}}<span class="nowrap">{{this}}</span>{{/each}}</p>
+      {{#unless business.areaServedConfirmed}}<p>{{business.areaServedNote}}</p>{{/unless}}
+    </div>
+  </div>
+  <div class="wrap site-footer__base">
+    <p>© {{year}} {{business.name}}, {{business.address.city}}, {{business.address.region}}</p>
+    {{#if business.profiles.facebook}}<p><a href="{{business.profiles.facebook}}" rel="noopener" target="_blank">{{icon facebook}} {{business.name}} on Facebook<span class="visually-hidden"> (opens in a new tab)</span></a></p>{{/if}}
+  </div>
+</footer>

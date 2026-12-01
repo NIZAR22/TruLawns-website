@@ -1,11 +1,14 @@
-# Builds the site and publishes dist/ to the gh-pages branch, which GitHub Pages
-# serves at https://nizar22.github.io/TruLawns-website/ until public/CNAME is
-# added for the custom domain (then set PUBLIC_PATH below to /).
+# Builds the static site and publishes dist/ to the gh-pages branch, which
+# GitHub Pages serves at https://nizar22.github.io/TruLawns-website/ (a
+# preview, under the /TruLawns-website/ folder). Runs on pushes to main only.
 #
-# Needs four repository variables (Settings > Secrets and variables > Actions > Variables):
-# VUE_APP_EMAILJS_PUBLIC_KEY, VUE_APP_EMAILJS_SERVICE_ID, VUE_APP_EMAILJS_TEMPLATE_ID and
-# VUE_APP_RECAPTCHA_SITE_KEY. They end up in the public JavaScript anyway, so they're
-# variables rather than secrets. The build stops if any is missing (see vue.config.js).
+# The quote form needs no keys (it posts to the mbs-forms Worker). Note the
+# Worker only accepts posts from trulawnsfl.com, so the form can't send from
+# this preview.
+#
+# Hosting on Cloudflare Pages instead: build command "npm run build", output
+# folder "dist", no environment variables and no BASE_PATH. _redirects and
+# _headers are in dist/.
 name: Deploy
 
 on:
@@ -35,17 +38,14 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
-      - run: npm run test:unit
+      - run: npm test
 
       - run: npm run build
         env:
-          PUBLIC_PATH: /TruLawns-website/
-          VUE_APP_EMAILJS_PUBLIC_KEY: ${{ vars.VUE_APP_EMAILJS_PUBLIC_KEY }}
-          VUE_APP_EMAILJS_SERVICE_ID: ${{ vars.VUE_APP_EMAILJS_SERVICE_ID }}
-          VUE_APP_EMAILJS_TEMPLATE_ID: ${{ vars.VUE_APP_EMAILJS_TEMPLATE_ID }}
-          VUE_APP_RECAPTCHA_SITE_KEY: ${{ vars.VUE_APP_RECAPTCHA_SITE_KEY }}
+          # The preview lives in a sub-folder; drop this once the custom domain points here
+          BASE_PATH: /TruLawns-website/
 
-      # Replaces the branch contents with dist/ (clearing old files) and adds .nojekyll
+      # Replaces the branch contents with dist/ (clearing old files)
       - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

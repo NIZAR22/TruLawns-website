@@ -1,0 +1,27 @@
+---
+title: Free Lawn Care Quote in Palm Bay, FL | Tru Lawns
+description: Ask for a free lawn care quote for your home or commercial property in Palm Bay and Brevard County. Pick how you'd like us to reach you: call, text or email.
+scripts: quote-form, mbs-form
+bodyClass: quote
+---
+<section class="section quote-page" aria-labelledby="page-heading">
+  <div class="wrap quote-page__grid">
+    <div class="quote-page__intro">
+      <p class="crumbs"><a href="{{link "/"}}">Home</a> / Free quote</p>
+      <h1 id="page-heading">Get a free quote</h1>
+      <p class="lede">Tell us about the property and how you'd like us to reach you. It takes about a minute.</p>
+    </div>
+    <div class="quote-page__form">
+      {{> quote-form}}
+    </div>
+    <div class="quote-page__next">
+      <h2 class="quote-page__subhead">What happens next</h2>
+      <ol class="mini-steps">
+        <li>Tim gets your request by email.</li>
+        <li>He calls, texts or emails you back, the way you picked.</li>
+        <li>You get a price for the property. The quote is free.</li>
+      </ol>
+      <p class="quote-page__direct">In a hurry? Call or text <a href="tel:{{business.phone.e164}}">{{business.phone.display}}</a>, or email <a class="break-at" href="mailto:{{business.email}}">{{business.email}}</a>.</p>
+    </div>
+  </div>
+</section>

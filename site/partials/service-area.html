@@ -1,0 +1,17 @@
+<!-- Service area: the same towns everywhere (site.config.js > business.areaServed).
+     One section on each page rather than a thin page per town. -->
+<section class="section area" id="service-area" aria-labelledby="area-heading">
+  <div class="wrap area__inner">
+    <div>
+      <h2 id="area-heading">Where we work</h2>
+      <p class="lede">Based in {{business.address.city}}, {{business.address.region}}. We come to you across {{business.county}}.</p>
+    </div>
+    <div>
+      <ul class="towns">
+        {{#each business.areaServed}}<li>{{icon pin}} {{this}}</li>{{/each}}
+      </ul>
+      {{#unless business.areaServedConfirmed}}<p class="area__note">{{business.areaServedNote}}</p>{{/unless}}
+      <p>Not sure you're in range? <a href="tel:{{business.phone.e164}}">Call</a> or <a href="sms:{{business.phone.e164}}">text</a> {{business.phone.display}} and ask.</p>
+    </div>
+  </div>
+</section>

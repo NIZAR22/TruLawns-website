@@ -1,0 +1,216 @@
+/**
+ * @jest-environment node
+ *
+ * Builds the site into a temp folder and checks the SEO and consistency
+ * rules on the output: one h1, unique titles, canonical links, valid
+ * structured data, the same phone number everywhere, no street address,
+ * every page linking to both service pages and the quote form.
+ */
+const { execFileSync } = require('child_process')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+const config = require('../site.config')
+const { render } = require('../build/render')
+
+const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-build-'))
+const pages = {}
+
+beforeAll(() => {
+  execFileSync(process.execPath, ['build/build.js', '--dev', '--out', out], { cwd: path.join(__dirname, '..'), stdio: 'pipe' })
+  for (const url of ['/', '/residential/', '/commercial/', '/quote/', '/contact/']) {
+    pages[url] = fs.readFileSync(path.join(out, url, 'index.html'), 'utf8')
+  }
+  pages['/404.html'] = fs.readFileSync(path.join(out, '404.html'), 'utf8')
+}, 60000)
+
+afterAll(() => fs.rmSync(out, { recursive: true, force: true }))
+
+const text = html => html.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')
+
+test('every page has one h1, a title, a description and a canonical link', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    expect([url, (html.match(/<h1[\s>]/g) || []).length]).toEqual([url, 1])
+    expect(html).toMatch(/<title>[^<]{10,}<\/title>/)
+    expect(html).toMatch(/<meta name="description" content="[^"]{50,}">/)
+    expect(html).toContain(`<link rel="canonical" href="${config.site.url}${url}">`)
+    expect(html).toContain('<meta property="og:title"')
+  }
+})
+
+test('titles and descriptions are unique', () => {
+  const titles = Object.values(pages).map(h => h.match(/<title>([^<]*)/)[1])
+  const descriptions = Object.values(pages).map(h => h.match(/name="description" content="([^"]*)/)[1])
+  expect(new Set(titles).size).toBe(titles.length)
+  expect(new Set(descriptions).size).toBe(descriptions.length)
+})
+
+test('structured data is a LocalBusiness with both services and no street address', () => {
+  for (const html of Object.values(pages)) {
+    const json = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+    const business = json['@graph'].find(n => n['@type'] === 'LocalBusiness')
+    expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', email: 'info@trulawnsfl.com', url: `${config.site.url}/` })
+    expect(business.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Palm Bay', addressRegion: 'FL', addressCountry: 'US' })
+    expect(business.areaServed.map(a => a.name)).toEqual(
+      ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'].map(t => `${t}, FL`))
+    expect(business.openingHoursSpecification).toEqual([{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '07:00',
+      closes: '17:00'
+    }])
+    expect(business.foundingDate).toBe('2018')
+    expect(business.sameAs).toEqual([
+      'https://maps.google.com/?cid=520029233792735978',
+      'https://www.facebook.com/p/TruLawns-Turf-And-Landscape-100054260558104/'
+    ])
+    expect(business).not.toHaveProperty('aggregateRating')
+    // Placeholders never reach search engines
+    expect(JSON.stringify(json)).not.toMatch(/\[TIM:|TODO/)
+    const services = json['@graph'].filter(n => n['@type'] === 'Service').map(s => s.name)
+    expect(services).toEqual(['Residential lawn care', 'Commercial lawn care'])
+  }
+})
+
+test('the street address appears nowhere in the built site', () => {
+  const all = fs.readdirSync(out, { recursive: true })
+    .filter(f => /\.(html|xml|txt|js)$/.test(f) || f === '_redirects')
+    .map(f => fs.readFileSync(path.join(out, f), 'utf8')).join('\n')
+  expect(all).not.toContain(config.business.address.street)
+  expect(all).not.toContain('Wavecrest')
+  expect(all).not.toMatch(/google\.com\/maps/)
+})
+
+test('the phone number is written one way everywhere', () => {
+  for (const html of Object.values(pages)) {
+    const visible = text(html)
+    // Any other spelling of the same number: 321-549-7011, 321.549.7011, 3215497011 …
+    const variants = visible.match(/\(?321\)?[\s.-]*549[\s.-]*7011/g) || []
+    for (const v of variants) expect(v).toBe('(321) 549-7011')
+    expect(html).toContain('href="tel:+13215497011"')
+    expect(html).toContain('href="sms:+13215497011"')
+    expect(html).toContain('href="mailto:info@trulawnsfl.com"')
+  }
+})
+
+test('every page links to both service pages and the quote form', () => {
+  for (const html of Object.values(pages)) {
+    expect(html).toContain('href="/residential/"')
+    expect(html).toContain('href="/commercial/"')
+    expect(html).toContain('href="/quote/"')
+  }
+})
+
+test('images are WebP with width, height and alt text', () => {
+  for (const html of Object.values(pages)) {
+    for (const img of html.match(/<img\b[^>]*>/g) || []) {
+      expect(img).toMatch(/src="[^"]+\.webp"/)
+      expect(img).toMatch(/width="\d+" height="\d+"/)
+      expect(img).toMatch(/alt="[^"]+"/)
+    }
+  }
+})
+
+test('nothing mentions an AI receptionist, 24/7 answering or Facebook posting', () => {
+  for (const html of Object.values(pages)) {
+    expect(text(html)).not.toMatch(/receptionist|24\/7|\bAI\b|answering service|facebook post/i)
+  }
+})
+
+test('confirmed facts show on the pages; contracts are never mentioned', () => {
+  expect(text(pages['/'])).toContain('Serving Brevard since 2018')
+  // Hours: the time range is kept on one line; "Closed..." goes on its own line
+  for (const url of ['/contact/', '/']) {
+    expect(text(pages[url]).replace(/\s+/g, ' ')).toContain('Monday–Friday, 7:00 AM–5:00 PM Closed Saturday and Sunday')
+    expect(pages[url]).toContain('<span class="nowrap">7:00 AM–5:00 PM</span>')
+  }
+  expect(text(pages['/commercial/'])).toContain('Schedules set around your property')
+  for (const html of Object.values(pages)) {
+    expect(text(html)).not.toMatch(/contract|agreement|\d+ years/i)
+    expect(text(html)).not.toMatch(/confirm towns|business hours|years in business|mowing schedule|visit frequency|contract terms/)
+  }
+})
+
+test('old-site URLs redirect 301, with and without the trailing slash', () => {
+  const lines = fs.readFileSync(path.join(out, '_redirects'), 'utf8').split(/\r?\n/)
+  for (const rule of ['/contact-us/ /contact/ 301', '/contact-us /contact/ 301', '/services/lawn-care /residential/ 301', '/about-us / 301']) {
+    expect(lines).toContain(rule)
+  }
+  expect(lines.filter(l => l.startsWith('/') && l.endsWith(' 301'))).toHaveLength(60)
+  // nginx copy: one rule per old page
+  expect(lines.filter(l => l.startsWith('# location '))).toHaveLength(30)
+})
+
+test('sitemap lists the five pages; robots and redirects files exist', () => {
+  const sitemap = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')
+  expect((sitemap.match(/<loc>/g) || []).length).toBe(5)
+  expect(sitemap).not.toContain('404')
+  expect(fs.existsSync(path.join(out, 'robots.txt'))).toBe(true)
+  expect(fs.readFileSync(path.join(out, '_redirects'), 'utf8')).toContain('nginx')
+})
+
+test('only the quote page loads JavaScript: Turnstile, quote-form and mbs-form', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    const scripts = (html.match(/<script src="[^"]*"/g) || []).map(s => s.replace(/^<script src="|"$/g, ''))
+    if (url !== '/quote/') {
+      expect([url, scripts]).toEqual([url, []])
+      continue
+    }
+    expect(scripts).toHaveLength(3)
+    expect(scripts).toContain('https://challenges.cloudflare.com/turnstile/v0/api.js')
+    expect(scripts.some(s => /\/assets\/quote-form\.[0-9a-f]+\.js$/.test(s))).toBe(true)
+    expect(scripts.some(s => /\/assets\/mbs-form\.[0-9a-f]+\.js$/.test(s))).toBe(true)
+  }
+})
+
+test('the quote form posts to mbs-forms with the light Turnstile box', () => {
+  const html = pages['/quote/']
+  expect(html).toMatch(/<form[^>]*data-mbs-form[^>]*>/)
+  expect(html).toContain('data-client="tru-lawns"')
+  expect(html).toContain('data-endpoint="https://forms.madebysadegh.work/submit"')
+  expect(html).toMatch(/class="cf-turnstile[^"]*" data-sitekey="0x4AAAAAAGaQnJap5qecygwR" data-theme="light"/)
+  expect(html).toContain('data-mbs-success')
+  expect(html).toContain('data-mbs-error')
+})
+
+// The old form services. Written split up so a repo-wide search for their
+// names finds no leftovers, including this test.
+const OLD_FORM_SERVICES = new RegExp(['email', 'js|re', 'captcha'].join(''), 'i')
+
+test('nothing in the built site mentions the old form services', () => {
+  const files = fs.readdirSync(out, { recursive: true }).filter(f => /\.(html|js|txt|xml)$/.test(f) || f === '_redirects' || f === '_headers')
+  for (const file of files) {
+    expect([file, OLD_FORM_SERVICES.test(fs.readFileSync(path.join(out, file), 'utf8'))]).toEqual([file, false])
+  }
+})
+
+describe('template renderer', () => {
+  test('escapes values, loops, conditions and else', () => {
+    const out = render('{{#each list}}{{#if @index}}, {{/if}}{{this.name}}{{/each}}|{{#if missing}}yes{{else}}no{{/if}}|{{raw}}|{{{raw}}}', {
+      list: [{ name: 'A' }, { name: 'B&C' }],
+      raw: '<b>'
+    })
+    expect(out).toBe('A, B&amp;C|no|&lt;b&gt;|<b>')
+  })
+})
+
+test('the reviews link goes to the Google Business Profile on every page with reviews', () => {
+  for (const url of ['/', '/residential/', '/commercial/']) {
+    expect(pages[url]).toContain('href="https://maps.google.com/?cid=520029233792735978"')
+    expect(text(pages[url])).toContain('Read all our reviews on Google')
+  }
+})
+
+test('no [TIM: ...] placeholder is left on any page', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    expect([url, /\[TIM:/.test(html)]).toEqual([url, false])
+  }
+})
+
+test('the email on every page is info@trulawnsfl.com (header, footer, contact bar)', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    expect([url, html.includes('href="mailto:info@trulawnsfl.com"')]).toEqual([url, true])
+    expect([url, /gmail\.com/i.test(html)]).toEqual([url, false])
+  }
+  expect(text(pages['/contact/'])).toContain('info@trulawnsfl.com')
+})

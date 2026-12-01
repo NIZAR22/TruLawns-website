@@ -1,0 +1,98 @@
+<!-- Quote form. Sent by site/js/mbs-form.js to the mbs-forms Worker, which
+     emails the lead (settings: forms.quote in site.config.js, and the
+     client's entry in the Worker's src/config/clients.js). Checked first by
+     site/js/quote-form.js. The page needs "scripts: quote-form, mbs-form" in
+     its front matter. Field names are what the lead email shows:
+     name, preferred_contact, phone, email, property_type, address, services,
+     message. -->
+<form id="quote-form" class="quote-form" data-quote-form novalidate
+      data-mbs-form data-client="{{forms.quote.clientId}}" data-endpoint="{{forms.quote.endpoint}}"
+      data-min-fill-seconds="3">
+  <div data-form-body>
+
+  <div class="field">
+    <label for="q-name">Your name</label>
+    <input id="q-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="q-name-error">
+    <p class="field__error" id="q-name-error" data-error-for="name" hidden></p>
+  </div>
+
+  <fieldset class="field" aria-describedby="q-method-error">
+    <legend>Best way to reach you</legend>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="preferred_contact" value="Call" required> {{icon phone}} Call</label>
+      <label class="choice"><input type="radio" name="preferred_contact" value="Text"> {{icon text}} Text</label>
+      <label class="choice"><input type="radio" name="preferred_contact" value="Email"> {{icon mail}} Email</label>
+    </div>
+    <p class="field__error" id="q-method-error" data-error-for="preferred_contact" hidden></p>
+  </fieldset>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="q-phone">Phone <span class="field__hint">needed for call or text</span></label>
+      <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" data-format="us-phone"
+             data-required-if="preferred_contact=Call|Text" aria-describedby="q-phone-error">
+      <p class="field__error" id="q-phone-error" data-error-for="phone" hidden></p>
+    </div>
+    <div class="field">
+      <label for="q-email">Email <span class="field__hint">needed for email</span></label>
+      <input id="q-email" name="email" type="email" autocomplete="email" maxlength="120"
+             data-required-if="preferred_contact=Email" aria-describedby="q-email-error">
+      <p class="field__error" id="q-email-error" data-error-for="email" hidden></p>
+    </div>
+  </div>
+
+  <fieldset class="field" aria-describedby="q-type-error">
+    <legend>Type of property</legend>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="property_type" value="Home" required data-prefill> Home</label>
+      <label class="choice"><input type="radio" name="property_type" value="HOA" data-prefill> HOA or common area</label>
+      <label class="choice"><input type="radio" name="property_type" value="Commercial" data-prefill> Business or office</label>
+      <label class="choice"><input type="radio" name="property_type" value="Rental" data-prefill> Rental property</label>
+    </div>
+    <p class="field__error" id="q-type-error" data-error-for="property_type" hidden></p>
+  </fieldset>
+
+  <div class="field">
+    <label for="q-address">Property address <span class="field__hint">street and town</span></label>
+    <input id="q-address" name="address" type="text" autocomplete="street-address" required maxlength="200" aria-describedby="q-address-error">
+    <p class="field__error" id="q-address-error" data-error-for="address" hidden></p>
+  </div>
+
+  <fieldset class="field">
+    <legend>What do you need? <span class="field__hint">optional, pick any</span></legend>
+    <div class="choices choices--wrap">
+      {{#each data.services.residential}}<label class="choice"><input type="checkbox" name="services" value="{{this.name}}"> {{this.name}}</label>{{/each}}
+      <label class="choice"><input type="checkbox" name="services" value="Recurring commercial maintenance"> Recurring commercial maintenance</label>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="q-message">Anything else? <span class="field__hint">optional</span></label>
+    <textarea id="q-message" name="message" rows="4" maxlength="1000" aria-describedby="q-message-error"
+              placeholder="Lot size, how often, gate code, anything we should know"></textarea>
+    <p class="field__error" id="q-message-error" data-error-for="message" hidden></p>
+  </div>
+
+  <!-- Cloudflare Turnstile spam check (the Worker verifies the token). The
+       light theme keeps it from drawing a dark box for dark-mode visitors. -->
+  <div class="cf-turnstile turnstile" data-sitekey="{{forms.quote.turnstileSiteKey}}" data-theme="light"></div>
+
+  <div class="form-status" data-status role="status" aria-live="polite"></div>
+  <!-- Filled in by mbs-form.js with the Worker's message when a send fails -->
+  <div class="form-status is-error" data-mbs-error role="alert" hidden>Something went wrong. Please call or text {{business.phone.display}}.</div>
+
+  <button class="btn btn-gold btn-lg btn-block" type="submit">Send my quote request {{icon arrow}}</button>
+
+  <noscript><p class="form-status is-error">This form needs JavaScript. Call or text {{business.phone.display}}, or email {{business.email}}.</p></noscript>
+
+  <p class="form-fallback">Or just call or text <a href="tel:{{business.phone.e164}}">{{business.phone.display}}</a>.</p>
+  <p class="form-privacy">We only use your details to reply to your request.</p>
+  </div>
+
+  <div class="quote-success" data-mbs-success hidden tabindex="-1">
+    <p class="quote-success__icon">{{icon check}}</p>
+    <p class="quote-success__text">Thanks! We got your request and will get back to you {{forms.quote.replyPromise}}. Need it sooner? Call or text <a href="tel:{{business.phone.e164}}">{{business.phone.display}}</a>.</p>
+  </div>
+</form>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

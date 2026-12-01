@@ -1,0 +1,5 @@
+<!-- Link to the Google reviews once the Google Business Profile link is set in site.config.js -->
+<p class="reviews__more">
+  {{#if profileLinks.googleBusinessProfile}}<a href="{{profileLinks.googleBusinessProfile}}" rel="noopener" target="_blank">Read all our reviews on Google {{icon external}}<span class="visually-hidden"> (opens in a new tab)</span></a>
+  {{else}}All reviews on Google: {{business.profiles.googleBusinessProfile}}{{/if}}
+</p>

@@ -1,0 +1,67 @@
+---
+title: Lawn Care in Palm Bay, FL | Tru Lawns
+description: Lawn mowing, trimming, mulch and cleanups for homes and commercial properties in Palm Bay and Brevard County. Licensed and insured. Call or text (321) 549-7011.
+bodyClass: home
+---
+<section class="hero" aria-labelledby="page-heading">
+  <div class="hero__text">
+    <h1 id="page-heading">Lawn care in Palm Bay, FL</h1>
+    <p class="lede">Mowing, edging, trimming, mulch and cleanups for homes and commercial properties across {{business.county}}. Owner {{business.owner}} runs the crew. Licensed and insured.</p>
+    <div class="actions">
+      <a class="btn btn-gold btn-lg" href="{{link "/quote/"}}">Get a free quote {{icon arrow}}</a>
+      <a class="btn btn-outline-light btn-lg" href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a>
+    </div>
+    <p class="hero__alt">Rather text? <a href="sms:{{business.phone.e164}}">Text {{business.phone.display}}</a> or <a href="mailto:{{business.email}}">email us</a>.</p>
+  </div>
+  <figure class="hero__photo">
+    {{img crew-hoa-yard alt="Three Tru Lawns crew members in red company shirts on a freshly mowed front lawn, next to an Oak Grove HOA Yard of the Month sign" sizes="(min-width: 64em) 50vw, 100vw" priority="true"}}
+    <figcaption>The Tru Lawns crew with an Oak Grove HOA Yard of the Month sign.</figcaption>
+  </figure>
+</section>
+
+<section class="section doors" aria-labelledby="doors-heading">
+  <div class="wrap">
+    <h2 id="doors-heading">What do you need looked after?</h2>
+    <div class="doors__grid">
+      <a class="door" href="{{link "/residential/"}}">
+        <span class="door__title">For your home {{icon arrow}}</span>
+        <span class="door__text">Regular mowing with clean edges, hedge and palm trimming, mulch, sod and yard cleanups.</span>
+      </a>
+      <a class="door" href="{{link "/commercial/"}}">
+        <span class="door__title">For businesses and properties {{icon arrow}}</span>
+        <span class="door__text">HOA common areas, retail and office properties, and rental homes, on a recurring schedule with one point of contact.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section about" aria-labelledby="about-heading">
+  <div class="wrap split">
+    <figure class="split__photo">
+      {{img front-lawn alt="A freshly mowed front lawn with trimmed shrubs, palms and red crotons in front of a Florida home" sizes="(min-width: 64em) 45vw, 100vw"}}
+    </figure>
+    <div class="split__text">
+      <h2 id="about-heading">The person you call is the person who does the work</h2>
+      <p>{{business.name}} is {{business.owner}}'s company. Tim works on the crew, so the yard you described on the phone is the yard he shows up to.</p>
+      <ul class="checks">
+        <li>{{icon check}} One phone number for quotes, schedule changes and questions: call or text {{business.phone.display}}</li>
+        <li>{{icon check}} We tell you about anything we notice on your property</li>
+        {{#if business.licensedInsured}}<li>{{icon check}} Licensed and insured</li>{{/if}}
+        <li>{{icon check}} Serving Brevard since {{business.foundedYear}}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section reviews" aria-labelledby="reviews-heading">
+  <div class="wrap">
+    <h2 id="reviews-heading">What customers say</h2>
+    <div class="reviews__grid">
+      {{#each data.reviews.featured}}{{> review}}{{/each}}
+    </div>
+    {{> reviews-more}}
+  </div>
+</section>
+
+{{> service-area}}
+{{> closing-cta}}
