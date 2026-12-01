@@ -22,6 +22,7 @@ function formHtml () {
     .replace(/\{\{forms\.quote\.endpoint\}\}/, ENDPOINT)
     .replace(/\{\{forms\.quote\.turnstileSiteKey\}\}/, 'site_key')
     .replace(/\{\{forms\.quote\.replyPromise\}\}/, 'within 3 business days')
+    .replace(/\{\{business\.phone\.display\}\}/g, '(321) 549-7011')
     .replace(/\{\{[^}]*\}\}/g, '')
 }
 
@@ -33,15 +34,19 @@ require('../site/js/mbs-form.js')
  * @param {string|null} opts.token - Turnstile token (null = Turnstile hasn't finished)
  * @param {number} opts.elapsed - ms since the form appeared
  * @param {Object} opts.response - what the Worker answers
+ * @param {boolean} opts.notJson - the Worker answers with something that isn't JSON
+ * @param {boolean} opts.networkDown - the request never gets an answer
  */
-function setup ({ token = 'turnstile-token', elapsed = 10000, response = { ok: true }, status = 200, search = '' } = {}) {
+function setup ({ token = 'turnstile-token', elapsed = 10000, response = { ok: true }, status = 200, notJson = false, networkDown = false, search = '' } = {}) {
   document.body.innerHTML = formHtml()
   const form = document.getElementById('quote-form')
   if (token !== null) {
     const box = form.querySelector('.cf-turnstile')
     box.innerHTML = `<input type="hidden" name="cf-turnstile-response" value="${token}">`
   }
-  global.fetch = jest.fn(() => Promise.resolve({ ok: status < 400, json: () => Promise.resolve(response) }))
+  global.fetch = jest.fn(() => networkDown
+    ? Promise.reject(new TypeError('Failed to fetch'))
+    : Promise.resolve({ ok: status < 400, json: () => notJson ? Promise.reject(new SyntaxError('Unexpected token <')) : Promise.resolve(response) }))
   window.MbsForm.init()
   // The form "appeared" elapsed ms ago (the Worker's time trap uses this stamp)
   form.querySelector('input[name="started_at"]').value = String(Date.now() - elapsed)
@@ -93,8 +98,9 @@ describe('a correct form', () => {
       // The visitor's answers
       'address', 'email', 'message', 'name', 'phone', 'preferred_contact', 'property_type', 'services',
       // Added by mbs-form.js and Turnstile; the Worker strips them from the email
-      'cf-turnstile-response', 'client_id', 'started_at', 'website_url'
+      'cf-turnstile-response', 'client_id', 'elapsed_ms', 'started_at', 'website_url'
     ].sort())
+    expect(Number.isInteger(body.elapsed_ms) && body.elapsed_ms >= 0).toBe(true)
     expect(body).toMatchObject({
       name: 'Pat Smith',
       preferred_contact: 'Text', // radio: the picked one only
@@ -119,15 +125,37 @@ describe('a correct form', () => {
     expect(success.textContent).toContain('Need it sooner? Call or text')
     expect(document.activeElement).toBe(success)
   })
+})
 
-  test('a Worker error is shown and the form stays', async () => {
-    const { form } = setup({ status: 502, response: { ok: false, error: "We couldn't send your request right now. Please call or text (321) 549-7011." } })
+describe('a failed send keeps the form and shows', () => {
+  const PAGE_TEXT = 'Something went wrong. Please call or text (321) 549-7011.'
+  const shown = form => form.querySelector('[data-mbs-error]')
+
+  test("the Worker's message when the visitor can fix it", async () => {
+    const message = 'Please enter your name and a phone number or email.'
+    const { form } = setup({ status: 400, response: { ok: false, validation: true, error: message } })
     fill(form, valid)
     await submit(form)
-    const error = form.querySelector('[data-mbs-error]')
-    expect(error.hidden).toBe(false)
-    expect(error.textContent).toContain('Please call or text')
+    expect(shown(form).hidden).toBe(false)
+    expect(shown(form).textContent).toBe(message)
     expect(form.querySelector('[data-form-body]').hidden).toBe(false)
+  })
+
+  test("the page's own text for anything else", async () => {
+    const failures = [
+      { status: 403, response: { ok: false, error: 'Origin not allowed' } },
+      { status: 500, response: { ok: false, error: 'Server error' } },
+      { status: 502, response: { ok: false, error: "We couldn't send your request right now." } },
+      { status: 502, notJson: true },
+      { networkDown: true }
+    ]
+    for (const failure of failures) {
+      const { form } = setup(failure)
+      fill(form, valid)
+      await submit(form)
+      expect([failure, shown(form).hidden, shown(form).textContent]).toEqual([failure, false, PAGE_TEXT])
+      expect(form.querySelector('[data-form-body]').hidden).toBe(false)
+    }
   })
 })
 
