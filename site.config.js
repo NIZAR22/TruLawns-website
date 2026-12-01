@@ -168,8 +168,10 @@ module.exports = {
   ]),
 
   build: {
-    // Widths each photo is made at (WebP); the browser picks the right one
-    imageWidths: [480, 800, 1200],
+    // Widths each photo is made at (WebP); the browser picks the right one.
+    // A photo is never made wider than it is, so 1600 only adds a full-size
+    // copy of photos wider than 1200 (the home banner, 1376px).
+    imageWidths: [480, 800, 1200, 1600],
     // Put the CSS inside each page: fastest first paint for a small site
     inlineCss: true
   }

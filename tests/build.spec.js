@@ -214,3 +214,19 @@ test('the email on every page is info@trulawnsfl.com (header, footer, contact ba
   }
   expect(text(pages['/contact/'])).toContain('info@trulawnsfl.com')
 })
+
+test("home hero is Tim's original: banner, headline, Free Estimate to /quote/, call button", () => {
+  const html = pages['/']
+  const banner = html.match(/<img[^>]*hero-banner[^>]*>/)[0]
+  // Loads first, never shifts the page, right size for every screen
+  expect(banner).toContain('fetchpriority="high"')
+  expect(banner).toContain('width="1376" height="692"')
+  expect(banner).toMatch(/srcset="[^"]*hero-banner-480\.webp 480w[^"]*hero-banner-1376\.webp 1376w"/)
+  expect(banner).not.toContain('loading="lazy"')
+  expect(text(html)).toContain('Expert Lawn Care in Palm Bay, FL')
+  // Wording exactly as Tim had it (text() leaves &amp; as written)
+  expect(text(html).replace(/\s+/g, ' ')).toContain('Licensed &amp; Insured • Residential &amp; Commercial • Free Estimates')
+  expect(html).toMatch(/<a class="btn btn-gold btn-xl hero__cta" href="\/quote\/">[\s\S]*?Free Estimate<\/a>/)
+  expect(html).toContain('<a class="call-fab" href="tel:+13215497011" aria-label="Call (321) 549-7011">')
+  expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
+})

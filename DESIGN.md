@@ -133,7 +133,7 @@ The site looks like the business: deep lawn greens and a gold sun from the logo,
 Pages are built from full-width bands, not floating cards. A canopy-green band carries the headline and the main actions; light bands hold the detail, separated by hairlines and a pale paper tint rather than shadows. Type is large on purpose: body text is 18px and nothing a visitor needs to read is under 15px, because many homeowners reading it are older.
 
 **Key Characteristics:**
-- Canopy-green hero bands with the real crew or lawn photo beside the headline
+- Home: Tim's Turf and Landscape banner full width, fading into canopy green, with the headline, a one-line promise and a big gold FREE ESTIMATE button centred below it; inner pages: canopy-green hero bands with the real crew or lawn photo beside the headline
 - One gold button per view: getting a quote
 - Lists divided by hairlines; no shadowed card grids
 - Call, text and email always one tap away (top strip on desktop, bottom bar on phones)
@@ -189,7 +189,7 @@ Lawn greens carry the brand, gold is the one bright accent, and a pale green-gra
 
 ## Layout
 
-Content sits in a 72rem column with a fluid 1.25–2rem gutter. Sections are full-width bands with fluid 3.5–6rem vertical padding, alternating white and Paper. The home hero splits 50/50 at 1024px+, with text aligned to the content column and the photo bleeding to the right edge; inner-page heroes split 1.15 : 0.85 with a rounded photo. Lists go 1 → 2 → 3 columns at 640px and 1024px. Below 1024px the header shows only the logo and a menu, and a fixed three-button contact bar (4rem) sits at the bottom with matching body padding.
+Content sits in a 72rem column with a fluid 1.25–2rem gutter. Sections are full-width bands with fluid 3.5–6rem vertical padding, alternating white and Paper. The home hero is Tim's banner image (1376:692, capped at 560px tall on wide screens, cropped toward the path) fading into canopy green, then a centred text block (max 50rem) with the FREE ESTIMATE button; a round 4rem Mower-green call button floats bottom right at 1024px+ (phones use the contact bar); inner-page heroes split 1.15 : 0.85 with a rounded photo. Lists go 1 → 2 → 3 columns at 640px and 1024px. Below 1024px the header shows only the logo and a menu, and a fixed three-button contact bar (4rem) sits at the bottom with matching body padding.
 
 ## Elevation & Depth
 

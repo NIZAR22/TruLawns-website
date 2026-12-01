@@ -3,21 +3,24 @@ title: Lawn Care in Palm Bay, FL | Tru Lawns
 description: Lawn mowing, trimming, mulch and cleanups for homes and commercial properties in Palm Bay and Brevard County. Licensed and insured. Call or text (321) 549-7011.
 bodyClass: home
 ---
+<!-- The original hero Tim chose: his Tru Lawns Turf and Landscape banner
+     (the logo is part of the image) fading into the deep green, then the
+     headline and the Free Estimate button. -->
 <section class="hero" aria-labelledby="page-heading">
-  <div class="hero__text">
-    <h1 id="page-heading">Lawn care in Palm Bay, FL</h1>
-    <p class="lede">Mowing, edging, trimming, mulch and cleanups for homes and commercial properties across {{business.county}}. Owner {{business.owner}} runs the crew. Licensed and insured.</p>
-    <div class="actions">
-      <a class="btn btn-gold btn-lg" href="{{link "/quote/"}}">Get a free quote {{icon arrow}}</a>
-      <a class="btn btn-outline-light btn-lg" href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a>
-    </div>
-    <p class="hero__alt">Rather text? <a href="sms:{{business.phone.e164}}">Text {{business.phone.display}}</a> or <a href="mailto:{{business.email}}">email us</a>.</p>
+  <div class="hero__banner">
+    {{img hero-banner alt="Tru Lawns Turf and Landscape logo over a Florida lawn with a palm tree and a stone path" sizes="100vw" priority="true"}}
   </div>
-  <figure class="hero__photo">
-    {{img crew-hoa-yard alt="Three Tru Lawns crew members in red company shirts on a freshly mowed front lawn, next to an Oak Grove HOA Yard of the Month sign" sizes="(min-width: 64em) 50vw, 100vw" priority="true"}}
-    <figcaption>The Tru Lawns crew with an Oak Grove HOA Yard of the Month sign.</figcaption>
-  </figure>
+  <div class="hero__intro">
+    <h1 id="page-heading">Expert Lawn Care in Palm Bay, FL</h1>
+    <p class="hero__tagline">From precision mowing to full landscape maintenance, Tru Lawns delivers professional lawn care with results and consistency you can trust.</p>
+    <p class="hero__points"><span class="nowrap">Licensed &amp; Insured</span> • <span class="nowrap">Residential &amp; Commercial</span> • <span class="nowrap">Free Estimates</span></p>
+    <a class="btn btn-gold btn-xl hero__cta" href="{{link "/quote/"}}">{{icon note}} Free Estimate</a>
+  </div>
 </section>
+
+<!-- Round call button, fixed to the corner on wide screens. Phones have the
+     Call / Text / Email bar instead, so it's hidden there. -->
+<a class="call-fab" href="tel:{{business.phone.e164}}" aria-label="Call {{business.phone.display}}">{{icon phone}}</a>
 
 <section class="section doors" aria-labelledby="doors-heading">
   <div class="wrap">
