@@ -1,0 +1,97 @@
+# Old-site URLs -> new pages (301 = moved permanently; keeps search ranking).
+# Generated from "redirects" in site.config.js; edit them there.
+# Format: <old path> <new path> <status>. Cloudflare Pages and Netlify read this file.
+
+/about-us/ / 301
+/about-us / 301
+/services/ /residential/ 301
+/services /residential/ 301
+/services/lawn-care/ /residential/ 301
+/services/lawn-care /residential/ 301
+/services/mulch-installation/ /residential/ 301
+/services/mulch-installation /residential/ 301
+/services/hedge-trimming/ /residential/ 301
+/services/hedge-trimming /residential/ 301
+/services/yard-cleanups/ /residential/ 301
+/services/yard-cleanups /residential/ 301
+/gallery/ / 301
+/gallery / 301
+/locations/ / 301
+/locations / 301
+/locations/palm-bay-fl/ / 301
+/locations/palm-bay-fl / 301
+/west-melbourne-fl/ / 301
+/west-melbourne-fl / 301
+/locations/melbourne-fl/ / 301
+/locations/melbourne-fl / 301
+/locations/bayside-lakes-fl/ / 301
+/locations/bayside-lakes-fl / 301
+/malabar-fl/ / 301
+/malabar-fl / 301
+/lockmar-fl/ / 301
+/lockmar-fl / 301
+/blog/ / 301
+/blog / 301
+/category/lawn-care/ / 301
+/category/lawn-care / 301
+/author/admin2023/ / 301
+/author/admin2023 / 301
+/contact-us/ /contact/ 301
+/contact-us /contact/ 301
+/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl/ /residential/ 301
+/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl /residential/ 301
+/when-should-you-start-fertilizing-your-florida-lawn/ /residential/ 301
+/when-should-you-start-fertilizing-your-florida-lawn /residential/ 301
+/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/ /residential/ 301
+/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees /residential/ 301
+/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm/ /residential/ 301
+/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm /residential/ 301
+/trulawns-professional-mulch-spreading-service/ /residential/ 301
+/trulawns-professional-mulch-spreading-service /residential/ 301
+/yard-cleanup-service-near-me-in-brevard-county/ /residential/ 301
+/yard-cleanup-service-near-me-in-brevard-county /residential/ 301
+/good-hedge-plants-for-florida-a-trulawns-guide/ /residential/ 301
+/good-hedge-plants-for-florida-a-trulawns-guide /residential/ 301
+/searching-for-the-best-shrub-trimming-service-near-me/ /residential/ 301
+/searching-for-the-best-shrub-trimming-service-near-me /residential/ 301
+/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl/ /residential/ 301
+/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl /residential/ 301
+/when-to-mow-new-sod-first-mow-timing-and-tips/ /residential/ 301
+/when-to-mow-new-sod-first-mow-timing-and-tips /residential/ 301
+/palm-bay-lawn-service-expert-lawn-care-maintenance/ / 301
+/palm-bay-lawn-service-expert-lawn-care-maintenance / 301
+/professional-hedge-trimming-in-palm-bay-florida/ /residential/ 301
+/professional-hedge-trimming-in-palm-bay-florida /residential/ 301
+
+# nginx equivalent (inside the server { } block):
+#
+# location ~* ^/about-us/?$ { return 301 /; }
+# location ~* ^/services/?$ { return 301 /residential/; }
+# location ~* ^/services/lawn-care/?$ { return 301 /residential/; }
+# location ~* ^/services/mulch-installation/?$ { return 301 /residential/; }
+# location ~* ^/services/hedge-trimming/?$ { return 301 /residential/; }
+# location ~* ^/services/yard-cleanups/?$ { return 301 /residential/; }
+# location ~* ^/gallery/?$ { return 301 /; }
+# location ~* ^/locations/?$ { return 301 /; }
+# location ~* ^/locations/palm-bay-fl/?$ { return 301 /; }
+# location ~* ^/west-melbourne-fl/?$ { return 301 /; }
+# location ~* ^/locations/melbourne-fl/?$ { return 301 /; }
+# location ~* ^/locations/bayside-lakes-fl/?$ { return 301 /; }
+# location ~* ^/malabar-fl/?$ { return 301 /; }
+# location ~* ^/lockmar-fl/?$ { return 301 /; }
+# location ~* ^/blog/?$ { return 301 /; }
+# location ~* ^/category/lawn-care/?$ { return 301 /; }
+# location ~* ^/author/admin2023/?$ { return 301 /; }
+# location ~* ^/contact-us/?$ { return 301 /contact/; }
+# location ~* ^/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl/?$ { return 301 /residential/; }
+# location ~* ^/when-should-you-start-fertilizing-your-florida-lawn/?$ { return 301 /residential/; }
+# location ~* ^/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/?$ { return 301 /residential/; }
+# location ~* ^/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm/?$ { return 301 /residential/; }
+# location ~* ^/trulawns-professional-mulch-spreading-service/?$ { return 301 /residential/; }
+# location ~* ^/yard-cleanup-service-near-me-in-brevard-county/?$ { return 301 /residential/; }
+# location ~* ^/good-hedge-plants-for-florida-a-trulawns-guide/?$ { return 301 /residential/; }
+# location ~* ^/searching-for-the-best-shrub-trimming-service-near-me/?$ { return 301 /residential/; }
+# location ~* ^/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl/?$ { return 301 /residential/; }
+# location ~* ^/when-to-mow-new-sod-first-mow-timing-and-tips/?$ { return 301 /residential/; }
+# location ~* ^/palm-bay-lawn-service-expert-lawn-care-maintenance/?$ { return 301 /; }
+# location ~* ^/professional-hedge-trimming-in-palm-bay-florida/?$ { return 301 /residential/; }
