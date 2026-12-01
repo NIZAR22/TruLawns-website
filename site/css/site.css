@@ -42,6 +42,13 @@
   --field-line: #6B7A73;  /* input borders: 4.6:1 on white */
   --dew: #DCEEE6;
   --error: #B3261E;       /* 6.5:1 on white */
+  --error-tint: #FBE9E7;  /* error panel fill */
+  --error-line: #F0B5AE;  /* error panel border */
+  --placeholder-text: #5E6B65; /* 5.5:1 on white */
+  /* [TIM: …] placeholder tags only; gone once every fact is confirmed */
+  --todo-fill: #FFF1A8;
+  --todo-text: #4A3B00;
+  --todo-line: #A68200;
 
   --font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius: 6px;
@@ -129,6 +136,10 @@ main:focus { outline: none; }
 .crumbs a { color: inherit; }
 
 .break-at { overflow-wrap: anywhere; }
+.nowrap { white-space: nowrap; }
+
+/* Opening hours: "Closed ..." on its own line */
+.hours__closed { display: block; }
 
 .visually-hidden {
   position: absolute !important;
@@ -153,11 +164,11 @@ main:focus { outline: none; }
 
 /* Facts the client still has to confirm, written [TIM: …] */
 mark.placeholder {
-  background: #FFF1A8;
-  color: #4A3B00;
+  background: var(--todo-fill);
+  color: var(--todo-text);
   padding: 0.05em 0.5em;
   border-radius: 3px;
-  outline: 1px dashed #A68200;
+  outline: 1px dashed var(--todo-line);
   font-weight: 600;
 }
 
@@ -408,6 +419,8 @@ mark.placeholder {
 }
 .service-list li {
   display: grid; grid-template-columns: auto 1fr; column-gap: 1rem;
+  /* Rows stay at the top when a neighbour in the same row is taller */
+  align-content: start;
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--line);
 }
@@ -543,7 +556,7 @@ mark.placeholder {
     align-items: start;
   }
   /* Stays in view beside the long form */
-  .quote-page__next { margin-top: 0.5rem; position: sticky; top: 2rem; }
+  .quote-page__next { margin-top: 2.5rem; position: sticky; top: 2rem; }
 }
 
 .quote-form, .quote-form [data-form-body] { display: grid; gap: 1.5rem; }
@@ -566,7 +579,7 @@ mark.placeholder {
   border-radius: var(--radius);
 }
 .field textarea { min-height: 7.5rem; resize: vertical; line-height: 1.5; }
-.field input::placeholder, .field textarea::placeholder { color: #5E6B65; } /* 5.5:1 */
+.field input::placeholder, .field textarea::placeholder { color: var(--placeholder-text); }
 .field input:focus-visible, .field textarea:focus-visible { border-color: var(--turf); }
 .field [aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
 
@@ -605,7 +618,7 @@ mark.placeholder {
   color: var(--canopy);
   font-weight: 600;
 }
-.form-status.is-error { background: #FBE9E7; color: var(--error); border: 1px solid #F0B5AE; }
+.form-status.is-error { background: var(--error-tint); color: var(--error); border: 1px solid var(--error-line); }
 
 .form-fallback { font-size: 1.125rem; font-weight: 600; text-align: center; }
 .form-privacy { color: var(--ink-soft); font-size: 0.9375rem; text-align: center; }
@@ -640,7 +653,7 @@ mark.placeholder {
 .contact-option__value { font-size: 1.125rem; }
 
 .contact-facts { margin: 0 0 2rem; display: grid; gap: 1rem; }
-.contact-facts div { display: grid; gap: 0.15rem; }
+.contact-facts div { display: grid; gap: 0.15rem; align-content: start; }
 .contact-facts dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
 .contact-facts dt .icon { color: var(--mower); width: 1.15em; height: 1.15em; }
 .contact-facts dd { margin: 0 0 0 1.65rem; }
@@ -689,4 +702,3 @@ mark.placeholder {
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .door:hover .door__title .icon { transform: none; }
 }
-.nowrap { white-space: nowrap; }

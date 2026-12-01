@@ -95,12 +95,17 @@ module.exports = {
     areaServedConfirmed: true,
     areaServedNote: '[TIM: confirm towns]',
 
-    // Opening hours. "text" is shown in the footer and on the contact page;
-    // days/opens/closes go to search engines (openingHoursSpecification).
+    // Opening hours. dayRange, timeRange and closed are shown in the footer
+    // and on the contact page (the time range never breaks across lines);
+    // text is the same in one sentence. days/opens/closes go to search
+    // engines (openingHoursSpecification).
     hours: {
       days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
       opens: '07:00',
       closes: '17:00',
+      dayRange: 'Monday–Friday',
+      timeRange: '7:00 AM–5:00 PM',
+      closed: 'Closed Saturday and Sunday',
       text: 'Monday–Friday, 7:00 AM–5:00 PM. Closed Saturday and Sunday.'
     },
     // Shown as "since 2018" (never a number of years, which goes out of date)

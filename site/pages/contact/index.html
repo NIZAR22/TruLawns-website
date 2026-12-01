@@ -34,7 +34,7 @@ bodyClass: contact
     </ul>
 
     <dl class="contact-facts">
-      <div><dt>{{icon clock}} Hours</dt><dd>{{business.hours.text}}</dd></div>
+      <div><dt>{{icon clock}} Hours</dt><dd>{{> hours}}</dd></div>
       <div><dt>{{icon pin}} Based in</dt><dd>{{business.address.city}}, {{business.address.region}}. We come to you.</dd></div>
       {{#if business.profiles.facebook}}<div><dt>{{icon facebook}} Facebook</dt><dd><a href="{{business.profiles.facebook}}" rel="noopener" target="_blank">{{business.name}} on Facebook<span class="visually-hidden"> (opens in a new tab)</span></a></dd></div>{{/if}}
     </dl>

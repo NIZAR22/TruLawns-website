@@ -115,7 +115,11 @@ test('nothing mentions an AI receptionist, 24/7 answering or Facebook posting', 
 
 test('confirmed facts show on the pages; contracts are never mentioned', () => {
   expect(text(pages['/'])).toContain('Serving Brevard since 2018')
-  expect(text(pages['/contact/'])).toContain('Monday–Friday, 7:00 AM–5:00 PM. Closed Saturday and Sunday.')
+  // Hours: the time range is kept on one line; "Closed..." goes on its own line
+  for (const url of ['/contact/', '/']) {
+    expect(text(pages[url]).replace(/\s+/g, ' ')).toContain('Monday–Friday, 7:00 AM–5:00 PM Closed Saturday and Sunday')
+    expect(pages[url]).toContain('<span class="nowrap">7:00 AM–5:00 PM</span>')
+  }
   expect(text(pages['/commercial/'])).toContain('Schedules set around your property')
   for (const html of Object.values(pages)) {
     expect(text(html)).not.toMatch(/contract|agreement|\d+ years/i)

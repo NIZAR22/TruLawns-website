@@ -13,7 +13,7 @@
         <li><a href="sms:{{business.phone.e164}}">{{icon text}} Text {{business.phone.display}}</a></li>
         <li><a href="mailto:{{business.email}}">{{icon mail}} <span class="break-at">{{business.email}}</span></a></li>
         <li>{{icon pin}} {{business.address.city}}, {{business.address.region}}</li>
-        <li>{{icon clock}} {{business.hours.text}}</li>
+        <li>{{icon clock}} {{> hours}}</li>
       </ul>
     </div>
 
