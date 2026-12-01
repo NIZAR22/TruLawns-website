@@ -73,7 +73,7 @@ module.exports = {
       e164: '+13215497011', // for tel: and sms: links and search engines
       display: '(321) 549-7011' // what people see
     },
-    email: 'trulawnsfl@gmail.com',
+    email: 'info@trulawnsfl.com',
 
     // Service-area business: the site shows "Palm Bay, FL" only. The street
     // address is Tim's home, so it stays private: while publish is false it
@@ -93,7 +93,8 @@ module.exports = {
     // areaServedConfirmed is false, areaServedNote shows next to the list.
     areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'],
     areaServedConfirmed: true,
-    areaServedNote: '[TIM: confirm towns]',
+    // e.g. '[CLIENT: confirm towns]'; empty here because the list is confirmed
+    areaServedNote: '',
 
     // Opening hours. dayRange, timeRange and closed are shown in the footer
     // and on the contact page (the time range never breaks across lines);

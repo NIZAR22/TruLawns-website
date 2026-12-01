@@ -49,7 +49,7 @@ test('structured data is a LocalBusiness with both services and no street addres
   for (const html of Object.values(pages)) {
     const json = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
     const business = json['@graph'].find(n => n['@type'] === 'LocalBusiness')
-    expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', url: `${config.site.url}/` })
+    expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', email: 'info@trulawnsfl.com', url: `${config.site.url}/` })
     expect(business.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Palm Bay', addressRegion: 'FL', addressCountry: 'US' })
     expect(business.areaServed.map(a => a.name)).toEqual(
       ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'].map(t => `${t}, FL`))
@@ -89,7 +89,7 @@ test('the phone number is written one way everywhere', () => {
     for (const v of variants) expect(v).toBe('(321) 549-7011')
     expect(html).toContain('href="tel:+13215497011"')
     expect(html).toContain('href="sms:+13215497011"')
-    expect(html).toContain('href="mailto:trulawnsfl@gmail.com"')
+    expect(html).toContain('href="mailto:info@trulawnsfl.com"')
   }
 })
 
@@ -205,4 +205,12 @@ test('no [TIM: ...] placeholder is left on any page', () => {
   for (const [url, html] of Object.entries(pages)) {
     expect([url, /\[TIM:/.test(html)]).toEqual([url, false])
   }
+})
+
+test('the email on every page is info@trulawnsfl.com (header, footer, contact bar)', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    expect([url, html.includes('href="mailto:info@trulawnsfl.com"')]).toEqual([url, true])
+    expect([url, /gmail\.com/i.test(html)]).toEqual([url, false])
+  }
+  expect(text(pages['/contact/'])).toContain('info@trulawnsfl.com')
 })

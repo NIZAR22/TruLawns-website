@@ -34,7 +34,7 @@ An owner-operated local crew: the person you talk to is the person responsible f
 ## Capabilities and Constraints
 
 - Business name: **Tru Lawns** (the logo reads "Tru Lawns Turf and Landscape"). Domain: **trulawnsfl.com**.
-- Phone **(321) 549-7011** and email **trulawnsfl@gmail.com** are confirmed. The phone number must be written identically everywhere and match the Google Business Profile.
+- Phone **(321) 549-7011** and email **info@trulawnsfl.com** are confirmed. The phone number must be written identically everywhere and match the Google Business Profile.
 - **Service-area business:** show "Palm Bay, FL" only. The street address is Tim's home: no street address and no map on the site or in structured data.
 - Services listed today: lawn care (mowing, edging, trimming, blowing), mulch installation, hedge trimming, yard cleanups, tree trimming (small trees and palms), sod installation.
 - Service area (confirmed): Palm Bay, West Melbourne, Melbourne, Eau Gallie, Bayside Lakes, Malabar, Lockmar.
@@ -42,7 +42,7 @@ An owner-operated local crew: the person you talk to is the person responsible f
 - Founded 2018 (confirmed). Write "since 2018", never a number of years.
 - Residential mowing (confirmed): every other week in the growing season, once a month in the slow season.
 - Commercial: schedules are set around each property. Don't state a visit frequency, and don't mention contracts or agreements.
-- Google Business Profile: https://maps.google.com/?cid=520029233792735978 (confirmed; used for the reviews links and schema sameAs). No placeholders remain on the site. The reply time after a quote request is "within 3 business days" (Nizar's decision, also set in the mbs-forms Worker). The certificate-of-insurance offer on the Commercial page still needs Tim's confirmation.
+- Google Business Profile: https://maps.google.com/?cid=520029233792735978 (confirmed; used for the reviews links and schema sameAs). No placeholders remain on the site. The reply time after a quote request is "within 3 business days" (Nizar's decision, also set in the mbs-forms Worker). The certificate-of-insurance offer on the Commercial page is confirmed by Tim.
 - Out of scope, never to appear: an AI receptionist, 24/7 AI answering, Facebook posting.
 - Quote form spam protection runs in the mbs-forms Worker (Cloudflare Turnstile, honeypot, time trap, rate limit, content rules), so it works on any static host.
 - Must score 90+ on Lighthouse mobile in performance, accessibility, best practices and SEO.
