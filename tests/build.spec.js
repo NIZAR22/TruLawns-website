@@ -60,6 +60,10 @@ test('structured data is a LocalBusiness with both services and no street addres
       closes: '17:00'
     }])
     expect(business.foundingDate).toBe('2018')
+    expect(business.sameAs).toEqual([
+      'https://maps.google.com/?cid=520029233792735978',
+      'https://www.facebook.com/p/TruLawns-Turf-And-Landscape-100054260558104/'
+    ])
     expect(business).not.toHaveProperty('aggregateRating')
     // Placeholders never reach search engines
     expect(JSON.stringify(json)).not.toMatch(/\[TIM:|TODO/)
@@ -188,4 +192,17 @@ describe('template renderer', () => {
     })
     expect(out).toBe('A, B&amp;C|no|&lt;b&gt;|<b>')
   })
+})
+
+test('the reviews link goes to the Google Business Profile on every page with reviews', () => {
+  for (const url of ['/', '/residential/', '/commercial/']) {
+    expect(pages[url]).toContain('href="https://maps.google.com/?cid=520029233792735978"')
+    expect(text(pages[url])).toContain('Read all our reviews on Google')
+  }
+})
+
+test('no [TIM: ...] placeholder is left on any page', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    expect([url, /\[TIM:/.test(html)]).toEqual([url, false])
+  }
 })

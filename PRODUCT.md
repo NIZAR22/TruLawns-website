@@ -42,7 +42,7 @@ An owner-operated local crew: the person you talk to is the person responsible f
 - Founded 2018 (confirmed). Write "since 2018", never a number of years.
 - Residential mowing (confirmed): every other week in the growing season, once a month in the slow season.
 - Commercial: schedules are set around each property. Don't state a visit frequency, and don't mention contracts or agreements.
-- Open decisions, to stay as clearly marked placeholders: Google Business Profile URL. The reply time after a quote request is "within 3 business days" (Nizar's decision, also set in the mbs-forms Worker). The certificate-of-insurance offer on the Commercial page still needs Tim's confirmation.
+- Google Business Profile: https://maps.google.com/?cid=520029233792735978 (confirmed; used for the reviews links and schema sameAs). No placeholders remain on the site. The reply time after a quote request is "within 3 business days" (Nizar's decision, also set in the mbs-forms Worker). The certificate-of-insurance offer on the Commercial page still needs Tim's confirmation.
 - Out of scope, never to appear: an AI receptionist, 24/7 AI answering, Facebook posting.
 - Quote form spam protection runs in the mbs-forms Worker (Cloudflare Turnstile, honeypot, time trap, rate limit, content rules), so it works on any static host.
 - Must score 90+ on Lighthouse mobile in performance, accessibility, best practices and SEO.

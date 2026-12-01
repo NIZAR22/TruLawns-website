@@ -115,7 +115,7 @@ module.exports = {
     // Profiles that are the same business (schema.org sameAs). Placeholders
     // are left out of the schema automatically.
     profiles: {
-      googleBusinessProfile: '[TIM: Google Business Profile link]',
+      googleBusinessProfile: 'https://maps.google.com/?cid=520029233792735978',
       facebook: 'https://www.facebook.com/p/TruLawns-Turf-And-Landscape-100054260558104/'
     },
 
