@@ -141,10 +141,38 @@ test('sitemap lists the five pages; robots and redirects files exist', () => {
   expect(fs.readFileSync(path.join(out, '_redirects'), 'utf8')).toContain('nginx')
 })
 
-test('only the quote page loads JavaScript', () => {
+test('only the quote page loads JavaScript: Turnstile, quote-form and mbs-form', () => {
   for (const [url, html] of Object.entries(pages)) {
-    const scripts = (html.match(/<script src=/g) || []).length
-    expect([url, scripts]).toEqual([url, url === '/quote/' ? 1 : 0])
+    const scripts = (html.match(/<script src="[^"]*"/g) || []).map(s => s.replace(/^<script src="|"$/g, ''))
+    if (url !== '/quote/') {
+      expect([url, scripts]).toEqual([url, []])
+      continue
+    }
+    expect(scripts).toHaveLength(3)
+    expect(scripts).toContain('https://challenges.cloudflare.com/turnstile/v0/api.js')
+    expect(scripts.some(s => /\/assets\/quote-form\.[0-9a-f]+\.js$/.test(s))).toBe(true)
+    expect(scripts.some(s => /\/assets\/mbs-form\.[0-9a-f]+\.js$/.test(s))).toBe(true)
+  }
+})
+
+test('the quote form posts to mbs-forms with the light Turnstile box', () => {
+  const html = pages['/quote/']
+  expect(html).toMatch(/<form[^>]*data-mbs-form[^>]*>/)
+  expect(html).toContain('data-client="tru-lawns"')
+  expect(html).toContain('data-endpoint="https://forms.madebysadegh.work/submit"')
+  expect(html).toMatch(/class="cf-turnstile[^"]*" data-sitekey="0x4AAAAAAGaQnJap5qecygwR" data-theme="light"/)
+  expect(html).toContain('data-mbs-success')
+  expect(html).toContain('data-mbs-error')
+})
+
+// The old form services. Written split up so a repo-wide search for their
+// names finds no leftovers, including this test.
+const OLD_FORM_SERVICES = new RegExp(['email', 'js|re', 'captcha'].join(''), 'i')
+
+test('nothing in the built site mentions the old form services', () => {
+  const files = fs.readdirSync(out, { recursive: true }).filter(f => /\.(html|js|txt|xml)$/.test(f) || f === '_redirects' || f === '_headers')
+  for (const file of files) {
+    expect([file, OLD_FORM_SERVICES.test(fs.readFileSync(path.join(out, file), 'utf8'))]).toEqual([file, false])
   }
 })
 

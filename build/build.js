@@ -4,10 +4,8 @@
  * site.config.js and the site/ folder; nothing in build/ names a business.
  *
  *   node build/build.js                   production build into dist/
- *   node build/build.js --dev             development build (test reCAPTCHA key,
- *                                         robots.txt blocks crawlers)
+ *   node build/build.js --dev             development build (robots.txt blocks crawlers)
  *   node build/build.js --out <dir>       build somewhere else
- *   node build/build.js --allow-todo      production build even with TODO keys
  *
  * Environment:
  *   BASE_PATH   folder the site is served from, e.g. /my-repo/ for a GitHub
@@ -48,13 +46,8 @@ const ROOT = process.cwd()
 const SITE = path.join(ROOT, 'site')
 const argv = process.argv.slice(2)
 const DEV = argv.includes('--dev')
-const ALLOW_TODO = argv.includes('--allow-todo')
 const OUT = path.resolve(ROOT, argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : 'dist')
 const BASE = ('/' + (process.env.BASE_PATH || '/').replace(/^\/+|\/+$/g, '') + '/').replace('//', '/')
-
-// Google's public test key: always passes, shows a "testing only" notice.
-// Development builds use it when the real key isn't set yet.
-const RECAPTCHA_TEST_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
 
 const warnings = []
 const warn = message => warnings.push(message)
@@ -138,25 +131,6 @@ function loadData () {
     data[path.basename(file).replace(/\.(js|json)$/, '')] = require(file)
   }
   return data
-}
-
-/**
- * Collects keys still set to TODO… in the forms config, and in development
- * swaps an unset reCAPTCHA key for Google's test key so the form works locally
- */
-function resolveForms (forms = {}) {
-  const todo = []
-  const resolved = JSON.parse(JSON.stringify(forms))
-  for (const [formName, form] of Object.entries(resolved)) {
-    for (const [group, value] of Object.entries(form)) {
-      const values = value && typeof value === 'object' ? value : { [group]: value }
-      for (const [key, setting] of Object.entries(values)) {
-        if (typeof setting === 'string' && isPlaceholder(setting)) todo.push(`forms.${formName}.${group === key ? key : `${group}.${key}`} = ${setting}`)
-      }
-    }
-    if (DEV && isPlaceholder(form.recaptchaSiteKey || 'TODO')) form.recaptchaSiteKey = RECAPTCHA_TEST_KEY
-  }
-  return { resolved, todo }
 }
 
 // ---------------------------------------------------------------------------
@@ -379,11 +353,7 @@ async function build () {
   const started = Date.now()
   const config = loadConfig()
   const data = loadData()
-  const { resolved: forms, todo } = resolveForms(config.forms)
-
-  if (todo.length && !DEV && !ALLOW_TODO) {
-    throw new Error(`These keys still need setting (site.config.js or environment variables):\n  ${todo.join('\n  ')}\nA production build would ship a form that can't send. Use --dev to test locally, or --allow-todo to build anyway.`)
-  }
+  const forms = config.forms || {}
 
   fs.rmSync(OUT, { recursive: true, force: true })
   fs.mkdirSync(OUT, { recursive: true })
@@ -481,14 +451,13 @@ async function build () {
   // Report
   const log = console.log // eslint-disable-line no-console
   log(`Built ${pages.length} pages into ${path.relative(ROOT, OUT) || '.'} (${DEV ? 'development' : 'production'}, base path ${BASE}) in ${Date.now() - started}ms`)
-  if (todo.length) log(`\nKeys still to set (${todo.length}):\n  ${todo.join('\n  ')}`)
   if (placeholders.size) {
     log(`\nPlaceholders on the pages (${placeholders.size}), highlighted in yellow until filled in:`)
     for (const [item, urls] of placeholders) log(`  ${item}  (${[...urls].join(', ')})`)
   }
   if (warnings.length) log(`\nWarnings (${warnings.length}):\n  ${warnings.join('\n  ')}`)
 
-  return { pages, placeholders, warnings, todo }
+  return { pages, placeholders, warnings }
 }
 
 if (require.main === module) {

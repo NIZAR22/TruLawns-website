@@ -6,14 +6,8 @@
  *
  * Placeholders: anything still to confirm is written [TIM: what's needed].
  * It shows highlighted on the page and is kept out of search-engine data;
- * the build lists all of them. Keys start with TODO until set.
- *
- * Keys can also come from environment variables (or a .env file next to this
- * one, which git ignores), so they don't have to be committed:
- *   EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, RECAPTCHA_SITE_KEY
+ * the build lists all of them.
  */
-
-const env = name => process.env[name] || process.env[`VUE_APP_${name}`]
 
 // Old-site path -> new page. Each one is redirected with and without the
 // trailing slash (see "redirects" below).
@@ -147,19 +141,16 @@ module.exports = {
 
   forms: {
     quote: {
-      // EmailJS (https://dashboard.emailjs.com). These end up in the page
-      // anyway (EmailJS public keys are meant to be public).
-      emailjs: {
-        publicKey: env('EMAILJS_PUBLIC_KEY') || 'TODO_EMAILJS_PUBLIC_KEY',
-        serviceId: env('EMAILJS_SERVICE_ID') || 'TODO_EMAILJS_SERVICE_ID',
-        templateId: env('EMAILJS_TEMPLATE_ID') || 'TODO_EMAILJS_TEMPLATE_ID'
-      },
-      // TODO: create a reCAPTCHA v2 "I'm not a robot" checkbox key for
-      // trulawnsfl.com at https://www.google.com/recaptcha/admin, put the
-      // SITE key here (the secret key goes in EmailJS, never here), and turn
-      // on "Enable reCAPTCHA V2 verification" in the EmailJS template
-      // settings. Development builds use Google's test key until then.
-      recaptchaSiteKey: env('RECAPTCHA_SITE_KEY') || 'TODO_RECAPTCHA_SITE_KEY'
+      // Sent through the mbs-forms Worker (NIZAR22/mbs-forms). Who gets the
+      // lead email, the sender address and the auto-reply are set there, in
+      // src/config/clients.js under this clientId. Nothing here is secret.
+      endpoint: 'https://forms.madebysadegh.work/submit',
+      clientId: 'tru-lawns',
+      // Cloudflare Turnstile site key: the shared "MBS client forms" widget.
+      // The site's hostname must be on that widget's hostname list.
+      turnstileSiteKey: '0x4AAAAAAGaQnJap5qecygwR',
+      // Shown after a send; keep it the same as replyPromise in clients.js
+      replyPromise: 'within 3 business days'
     }
   },
 

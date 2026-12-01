@@ -1,39 +1,52 @@
 /**
- * Quote form: each spam layer, the contact-method rules, and what's sent to
- * EmailJS. Runs in jsdom with fetch, time, storage and reCAPTCHA faked.
+ * Quote form: the checks in quote-form.js, and what mbs-form.js actually
+ * sends to the mbs-forms Worker. Runs in jsdom with the real mbs-form.js and
+ * a fake fetch; Turnstile's token is faked with the hidden field it adds.
  */
 const fs = require('fs')
 const path = require('path')
 const QuoteForm = require('../site/js/quote-form')
 
+const ENDPOINT = 'https://forms.madebysadegh.work/submit'
+
 // The form as the build renders it, with the template tags filled in
 function formHtml () {
   const partial = fs.readFileSync(path.join(__dirname, '../site/partials/quote-form.html'), 'utf8')
   return partial
-    .replace(/\{\{#each data\.services\.residential\}\}[\s\S]*?\{\{\/each\}\}/, '<label class="choice"><input type="checkbox" name="services" value="Lawn care and mowing"> Lawn care and mowing</label>')
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/\{\{#each data\.services\.residential\}\}[\s\S]*?\{\{\/each\}\}/,
+      '<label class="choice"><input type="checkbox" name="services" value="Lawn care and mowing"> Lawn care and mowing</label>' +
+      '<label class="choice"><input type="checkbox" name="services" value="Mulch installation"> Mulch installation</label>')
     .replace(/\{\{icon [^}]*\}\}/g, '')
-    .replace(/\{\{forms\.quote\.emailjs\.publicKey\}\}/, 'pk_test')
-    .replace(/\{\{forms\.quote\.emailjs\.serviceId\}\}/, 'service_test')
-    .replace(/\{\{forms\.quote\.emailjs\.templateId\}\}/, 'template_test')
-    .replace(/\{\{forms\.quote\.recaptchaSiteKey\}\}/, 'site_key')
+    .replace(/\{\{forms\.quote\.clientId\}\}/, 'tru-lawns')
+    .replace(/\{\{forms\.quote\.endpoint\}\}/, ENDPOINT)
+    .replace(/\{\{forms\.quote\.turnstileSiteKey\}\}/, 'site_key')
+    .replace(/\{\{forms\.quote\.replyPromise\}\}/, 'within 3 business days')
     .replace(/\{\{[^}]*\}\}/g, '')
 }
 
-function setup ({ token = 'captcha-token', storage, elapsed = 10000, fetchResult } = {}) {
+// mbs-form.js is a plain browser script: loading it once defines window.MbsForm
+require('../site/js/mbs-form.js')
+
+/**
+ * @param {Object} opts
+ * @param {string|null} opts.token - Turnstile token (null = Turnstile hasn't finished)
+ * @param {number} opts.elapsed - ms since the form appeared
+ * @param {Object} opts.response - what the Worker answers
+ */
+function setup ({ token = 'turnstile-token', elapsed = 10000, response = { ok: true }, status = 200, search = '' } = {}) {
   document.body.innerHTML = formHtml()
   const form = document.getElementById('quote-form')
-  let clock = 1000000
-  const fetch = jest.fn(() => Promise.resolve(fetchResult || { ok: true, status: 200, text: () => Promise.resolve('OK') }))
-  const grecaptcha = { getResponse: jest.fn(() => token), reset: jest.fn(), render: jest.fn(() => 0) }
-  const store = storage === undefined ? memoryStorage() : storage
-  const handle = QuoteForm.init(form, { now: () => clock, fetch, grecaptcha, storage: store })
-  clock += elapsed
-  return { form, fetch, grecaptcha, handle, store, advance: ms => { clock += ms } }
-}
-
-function memoryStorage () {
-  const data = {}
-  return { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v) } }
+  if (token !== null) {
+    const box = form.querySelector('.cf-turnstile')
+    box.innerHTML = `<input type="hidden" name="cf-turnstile-response" value="${token}">`
+  }
+  global.fetch = jest.fn(() => Promise.resolve({ ok: status < 400, json: () => Promise.resolve(response) }))
+  window.MbsForm.init()
+  // The form "appeared" elapsed ms ago (the Worker's time trap uses this stamp)
+  form.querySelector('input[name="started_at"]').value = String(Date.now() - elapsed)
+  QuoteForm.init(form, { location: { search } })
+  return { form }
 }
 
 function fill (form, values) {
@@ -47,206 +60,166 @@ function fill (form, values) {
   }
 }
 
+async function submit (form) {
+  form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
+  for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 0))
+}
+
+const sent = () => JSON.parse(global.fetch.mock.calls[0][1].body)
+const status = form => form.querySelector('[data-status]').textContent
+const errorFor = (form, name) => form.querySelector(`[data-error-for="${name}"]`)
+
 const valid = {
-  from_name: 'Pat Smith',
-  contact_method: 'Text',
-  phone_number: '(321) 555-0100',
+  name: 'Pat Smith',
+  preferred_contact: 'Text',
+  phone: '(321) 555-0100',
+  email: 'pat@example.com',
   property_type: 'Home',
   address: '12 Palm Ct, Palm Bay',
-  services: ['Lawn care and mowing'],
+  services: ['Lawn care and mowing', 'Mulch installation'],
   message: 'Front and back yard, every other week.'
 }
 
-const success = () => document.querySelector('[data-quote-success]')
-const status = () => document.querySelector('[data-status]').textContent
-const errorFor = name => document.querySelector(`[data-error-for="${name}"]`)
-
-describe('normal submit', () => {
-  test('sends the fields, the contact choice and the reCAPTCHA token to EmailJS', async () => {
-    const { form, fetch } = setup()
+describe('a correct form', () => {
+  test('is sent to the Worker with exactly these fields', async () => {
+    const { form } = setup()
     fill(form, valid)
-    await form.__quoteForm.submit()
+    await submit(form)
 
-    expect(fetch).toHaveBeenCalledTimes(1)
-    const [url, request] = fetch.mock.calls[0]
-    expect(url).toBe('https://api.emailjs.com/api/v1.0/email/send')
-    const body = JSON.parse(request.body)
-    expect(body).toMatchObject({ service_id: 'service_test', template_id: 'template_test', user_id: 'pk_test' })
-    expect(body.template_params).toMatchObject({
-      from_name: 'Pat Smith',
-      contact_method: 'Text',
-      phone_number: '(321) 555-0100',
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(global.fetch.mock.calls[0][0]).toBe(ENDPOINT)
+    const body = sent()
+    expect(Object.keys(body).sort()).toEqual([
+      // The visitor's answers
+      'address', 'email', 'message', 'name', 'phone', 'preferred_contact', 'property_type', 'services',
+      // Added by mbs-form.js and Turnstile; the Worker strips them from the email
+      'cf-turnstile-response', 'client_id', 'started_at', 'website_url'
+    ].sort())
+    expect(body).toMatchObject({
+      name: 'Pat Smith',
+      preferred_contact: 'Text', // radio: the picked one only
+      phone: '(321) 555-0100',
       property_type: 'Home',
-      address: '12 Palm Ct, Palm Bay',
-      services: 'Lawn care and mowing',
-      'g-recaptcha-response': 'captcha-token'
+      services: 'Lawn care and mowing, Mulch installation', // checkboxes joined
+      client_id: 'tru-lawns',
+      website_url: '',
+      'cf-turnstile-response': 'turnstile-token'
     })
-    // The honeypot is never sent
-    expect(body.template_params).not.toHaveProperty('website')
+    expect(body).not.toHaveProperty('page_url')
   })
 
-  test('focus goes to the first problem in page order', async () => {
-    const { form } = setup()
-    fill(form, { ...valid, from_name: '123', contact_method: 'Email', reply_to: '' })
-    await form.__quoteForm.submit()
-    expect(document.activeElement.name).toBe('from_name')
-  })
-
-  test('shows a lasting thank-you that repeats how we will reply', async () => {
+  test('leaves only the thank-you, with the reply promise and phone, and focuses it', async () => {
     const { form } = setup()
     fill(form, valid)
-    await form.__quoteForm.submit()
-    expect(form.hidden).toBe(true)
-    expect(success().hidden).toBe(false)
-    expect(success().textContent).toContain('Thanks, Pat.')
-    expect(success().textContent).toContain('text you at (321) 555-0100')
+    await submit(form)
+    const success = form.querySelector('[data-mbs-success]')
+    expect(form.querySelector('[data-form-body]').hidden).toBe(true)
+    expect(success.hidden).toBe(false)
+    expect(success.textContent).toContain('Thanks! We got your request and will get back to you within 3 business days.')
+    expect(success.textContent).toContain('Need it sooner? Call or text')
+    expect(document.activeElement).toBe(success)
   })
 
-  test('a failed send keeps the form, explains, and offers call/text', async () => {
-    const { form, grecaptcha } = setup({ fetchResult: { ok: false, status: 400, text: () => Promise.resolve('bad') } })
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+  test('a Worker error is shown and the form stays', async () => {
+    const { form } = setup({ status: 502, response: { ok: false, error: "We couldn't send your request right now. Please call or text (321) 549-7011." } })
     fill(form, valid)
-    await form.__quoteForm.submit()
-    expect(form.hidden).toBe(false)
-    expect(status()).toMatch(/didn't go through/)
-    expect(grecaptcha.reset).toHaveBeenCalled()
-    expect(form.querySelector('[type=submit]').disabled).toBe(false)
+    await submit(form)
+    const error = form.querySelector('[data-mbs-error]')
+    expect(error.hidden).toBe(false)
+    expect(error.textContent).toContain('Please call or text')
+    expect(form.querySelector('[data-form-body]').hidden).toBe(false)
   })
 })
 
-describe('layer 1: honeypot', () => {
-  test('a filled honeypot shows a fake success and sends nothing', async () => {
-    const { form, fetch } = setup()
+describe('never sent (would be lost or wrong)', () => {
+  test('before Turnstile has finished: asks the visitor to wait', async () => {
+    const { form } = setup({ token: null })
     fill(form, valid)
-    form.querySelector('[name="website"]').value = 'http://spam.example'
-    await form.__quoteForm.submit()
-    expect(fetch).not.toHaveBeenCalled()
-    expect(success().hidden).toBe(false)
+    await submit(form)
+    expect(global.fetch).not.toHaveBeenCalled()
+    expect(status(form)).toBe(QuoteForm.MESSAGES.notVerified)
   })
-})
 
-describe('layer 2: time trap', () => {
-  test('a submit within 3 seconds of the form appearing is blocked', async () => {
-    const { form, fetch } = setup({ elapsed: 1200 })
+  test('within 3 seconds of the form appearing; fine on the next press', async () => {
+    const { form } = setup({ elapsed: 1000 })
     fill(form, valid)
-    await form.__quoteForm.submit()
-    expect(fetch).not.toHaveBeenCalled()
-    expect(status()).toMatch(/quick/)
+    await submit(form)
+    expect(global.fetch).not.toHaveBeenCalled()
+    expect(status(form)).toBe(QuoteForm.MESSAGES.tooFast)
+
+    form.querySelector('input[name="started_at"]').value = String(Date.now() - 4000)
+    await submit(form)
+    expect(global.fetch).toHaveBeenCalledTimes(1)
   })
 
-  test('pressing send again after 3 seconds goes through', async () => {
-    const { form, fetch, advance } = setup({ elapsed: 1200 })
-    fill(form, valid)
-    await form.__quoteForm.submit()
-    advance(2500)
-    await form.__quoteForm.submit()
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('layer 3: content checks', () => {
-  test('more than 2 links in the message is blocked', async () => {
-    const { form, fetch } = setup()
-    fill(form, { ...valid, message: 'see http://a.example https://b.example www.c.example' })
-    await form.__quoteForm.submit()
-    expect(fetch).not.toHaveBeenCalled()
-    expect(errorFor('message').hidden).toBe(false)
-  })
-
-  test('2 links are allowed', () => {
-    expect(QuoteForm.countLinks('http://a.example and https://b.example')).toBe(2)
-  })
-
-  test('a name with no letters is blocked; names in any alphabet pass', async () => {
-    const { form, fetch } = setup()
-    fill(form, { ...valid, from_name: '12345 !!' })
-    await form.__quoteForm.submit()
-    expect(fetch).not.toHaveBeenCalled()
-    expect(errorFor('from_name').textContent).toMatch(/name/)
-    expect(QuoteForm.hasLetter('José')).toBe(true)
-    expect(QuoteForm.hasLetter('Иван')).toBe(true)
-  })
-})
-
-describe('layer 4: one-submit lock', () => {
-  test('a second send from the same browser within 60 seconds is blocked', async () => {
-    const { form, fetch, advance } = setup()
-    fill(form, valid)
-    await form.__quoteForm.submit()
-    // Same browser, new page view
-    const store = memoryStorage()
-    store.setItem('trulawns-quote-sent', String(Date.now()))
-    expect(QuoteForm.recentlySent(store, 'trulawns-quote-sent', Date.now() + 30000, 60000)).toBe(true)
-    expect(QuoteForm.recentlySent(store, 'trulawns-quote-sent', Date.now() + 61000, 60000)).toBe(false)
-    advance(1000)
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-
-  test('blocked localStorage does not break the form', async () => {
-    const broken = { getItem: () => { throw new Error('denied') }, setItem: () => { throw new Error('denied') } }
-    const { form, fetch } = setup({ storage: broken })
-    fill(form, valid)
-    await form.__quoteForm.submit()
-    expect(fetch).toHaveBeenCalledTimes(1)
-    expect(success().hidden).toBe(false)
-  })
-
-  test('double clicks send once', async () => {
-    const { form, fetch } = setup()
-    fill(form, valid)
-    await Promise.all([form.__quoteForm.submit(), form.__quoteForm.submit()])
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('layer 5: reCAPTCHA', () => {
-  test('a submit without ticking the box is blocked', async () => {
-    const { form, fetch } = setup({ token: '' })
-    fill(form, valid)
-    await form.__quoteForm.submit()
-    expect(fetch).not.toHaveBeenCalled()
-    expect(document.querySelector('[data-captcha-error]').hidden).toBe(false)
+  test('with missing fields: errors shown, focus on the first one in page order', async () => {
+    const { form } = setup()
+    fill(form, { ...valid, name: '', address: '' })
+    await submit(form)
+    expect(global.fetch).not.toHaveBeenCalled()
+    expect(errorFor(form, 'name').hidden).toBe(false)
+    expect(errorFor(form, 'address').hidden).toBe(false)
+    expect(document.activeElement.name).toBe('name')
+    expect(status(form)).toBe(QuoteForm.MESSAGES.fixErrors)
   })
 })
 
 describe('best way to reach you', () => {
   test('is required', async () => {
-    const { form, fetch } = setup()
-    fill(form, { ...valid, contact_method: [] })
-    await form.__quoteForm.submit()
-    expect(fetch).not.toHaveBeenCalled()
-    expect(errorFor('contact_method').hidden).toBe(false)
+    const { form } = setup()
+    fill(form, { ...valid, preferred_contact: [] })
+    await submit(form)
+    expect(global.fetch).not.toHaveBeenCalled()
+    expect(errorFor(form, 'preferred_contact').textContent).toBe(QuoteForm.MESSAGES.choose)
   })
 
   test('Call or Text needs a phone number; Email needs an email address', async () => {
-    const { form, fetch } = setup()
-    fill(form, { ...valid, contact_method: 'Call', phone_number: '' })
-    await form.__quoteForm.submit()
-    expect(errorFor('phone_number').hidden).toBe(false)
+    for (const method of ['Call', 'Text']) {
+      const { form } = setup()
+      fill(form, { ...valid, preferred_contact: method, phone: '', email: '' })
+      await submit(form)
+      expect(global.fetch).not.toHaveBeenCalled()
+      expect(errorFor(form, 'phone').hidden).toBe(false)
+      expect(errorFor(form, 'email').hidden).toBe(true)
+    }
 
-    fill(form, { ...valid, contact_method: 'Email', phone_number: '', reply_to: '' })
-    await form.__quoteForm.submit()
-    expect(errorFor('reply_to').hidden).toBe(false)
-    expect(errorFor('phone_number').hidden).toBe(true)
+    const { form } = setup()
+    fill(form, { ...valid, preferred_contact: 'Email', phone: '', email: '' })
+    await submit(form)
+    expect(global.fetch).not.toHaveBeenCalled()
+    expect(errorFor(form, 'email').hidden).toBe(false)
+    expect(errorFor(form, 'phone').hidden).toBe(true)
 
-    fill(form, { ...valid, contact_method: 'Email', phone_number: '', reply_to: 'pat@example.com' })
-    await form.__quoteForm.submit()
-    expect(fetch).toHaveBeenCalledTimes(1)
-    expect(success().textContent).toContain('email you at pat@example.com')
+    fill(form, { email: 'pat@example.com' })
+    await submit(form)
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(sent()).toMatchObject({ preferred_contact: 'Email', email: 'pat@example.com', phone: '' })
   })
 
   test('phone numbers are tidied to (321) 555-0100', () => {
     expect(QuoteForm.formatUsPhone('3215550100')).toBe('(321) 555-0100')
     expect(QuoteForm.formatUsPhone('+1 321.555.0100')).toBe('(321) 555-0100')
-    expect(QuoteForm.formatUsPhone('555-0100')).toBe('555-0100')
+    expect(QuoteForm.formatUsPhone('555')).toBe('555')
   })
 
-  test('phone numbers need 10 digits (a leading 1 is fine)', () => {
-    document.body.innerHTML = formHtml()
-    const form = document.getElementById('quote-form')
-    fill(form, { ...valid, phone_number: '555-0100' })
-    expect(QuoteForm.validate(form, QuoteForm.MESSAGES).map(p => p.name)).toContain('phone_number')
-    fill(form, { ...valid, phone_number: '+1 321 555 0100' })
-    expect(QuoteForm.validate(form, QuoteForm.MESSAGES).map(p => p.name)).not.toContain('phone_number')
+  test('phone numbers need 10 digits (a leading 1 is fine)', async () => {
+    const { form } = setup()
+    fill(form, { ...valid, phone: '555-0100' })
+    await submit(form)
+    expect(errorFor(form, 'phone').textContent).toBe(QuoteForm.MESSAGES.phone)
+
+    fill(form, { phone: '1 321 555 0100' })
+    await submit(form)
+    expect(global.fetch).toHaveBeenCalledTimes(1)
   })
+})
+
+test('?property_type=Commercial in the link preselects it', () => {
+  const { form } = setup({ search: '?property_type=Commercial' })
+  expect(form.querySelector('[name="property_type"]:checked').value).toBe('Commercial')
+})
+
+test('tooFast compares against the fill time', () => {
+  expect(QuoteForm.tooFast(1000, 3999, 3000)).toBe(true)
+  expect(QuoteForm.tooFast(1000, 4000, 3000)).toBe(false)
 })

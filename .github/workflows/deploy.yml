@@ -2,15 +2,13 @@
 # GitHub Pages serves at https://nizar22.github.io/TruLawns-website/ (a
 # preview, under the /TruLawns-website/ folder). Runs on pushes to main only.
 #
-# Uses the repository variables already set up (Settings > Secrets and
-# variables > Actions > Variables): VUE_APP_EMAILJS_PUBLIC_KEY,
-# VUE_APP_EMAILJS_SERVICE_ID, VUE_APP_EMAILJS_TEMPLATE_ID and
-# VUE_APP_RECAPTCHA_SITE_KEY. They end up in the public page anyway, so
-# they're variables rather than secrets. The build stops if any is missing.
+# The quote form needs no keys (it posts to the mbs-forms Worker). Note the
+# Worker only accepts posts from trulawnsfl.com, so the form can't send from
+# this preview.
 #
 # Hosting on Cloudflare Pages instead: build command "npm run build", output
-# folder "dist", the same four values as environment variables (without the
-# VUE_APP_ prefix), and no BASE_PATH. _redirects and _headers are in dist/.
+# folder "dist", no environment variables and no BASE_PATH. _redirects and
+# _headers are in dist/.
 name: Deploy
 
 on:
@@ -46,10 +44,6 @@ jobs:
         env:
           # The preview lives in a sub-folder; drop this once the custom domain points here
           BASE_PATH: /TruLawns-website/
-          EMAILJS_PUBLIC_KEY: ${{ vars.VUE_APP_EMAILJS_PUBLIC_KEY }}
-          EMAILJS_SERVICE_ID: ${{ vars.VUE_APP_EMAILJS_SERVICE_ID }}
-          EMAILJS_TEMPLATE_ID: ${{ vars.VUE_APP_EMAILJS_TEMPLATE_ID }}
-          RECAPTCHA_SITE_KEY: ${{ vars.VUE_APP_RECAPTCHA_SITE_KEY }}
 
       # Replaces the branch contents with dist/ (clearing old files)
       - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0

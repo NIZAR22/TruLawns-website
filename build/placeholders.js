@@ -1,7 +1,7 @@
 /**
  * Placeholders mark facts the client hasn't confirmed yet, written as
  * [WHO: what is needed], e.g. [TIM: business hours]. Keys and IDs that still
- * need setting up start with TODO, e.g. TODO_EMAILJS_PUBLIC_KEY.
+ * need setting up start with TODO, e.g. TODO_FORM_SITE_KEY.
  *
  * The build highlights placeholders on the page (so nobody mistakes them for
  * real copy), keeps them out of structured data, and lists every one at the

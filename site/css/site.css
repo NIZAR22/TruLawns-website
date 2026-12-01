@@ -546,7 +546,7 @@ mark.placeholder {
   .quote-page__next { margin-top: 0.5rem; position: sticky; top: 2rem; }
 }
 
-.quote-form { display: grid; gap: 1.5rem; }
+.quote-form, .quote-form [data-form-body] { display: grid; gap: 1.5rem; }
 .field { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 0.4rem; align-content: start; }
 .field label, .field legend { font-weight: 700; font-size: 1.0625rem; padding: 0; }
 .field legend { margin-bottom: 0.4rem; }
@@ -594,11 +594,8 @@ mark.placeholder {
 
 .field__error { margin: 0.2rem 0 0; color: var(--error); font-weight: 600; font-size: 1rem; }
 
-/* Off-screen rather than display:none, which some bots check for */
-.honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-
-/* Space reserved for the reCAPTCHA box so the button doesn't jump when it appears */
-.captcha { min-height: 78px; }
+/* Space reserved for the Turnstile box (65px tall) so the button doesn't jump when it appears */
+.turnstile { min-height: 65px; }
 
 .form-status:empty { display: none; }
 .form-status {
@@ -622,7 +619,7 @@ mark.placeholder {
   background: var(--mower); color: var(--white);
   stroke-width: 3;
 }
-.quote-success h2 { color: var(--canopy); }
+.quote-success__text { max-width: 32rem; margin: 0 auto; font-size: 1.1875rem; font-weight: 600; color: var(--canopy); text-wrap: pretty; }
 
 /* ---- Contact page --------------------------------------------------------------- */
 

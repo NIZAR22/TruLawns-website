@@ -2,7 +2,7 @@
 
 The website for Tru Lawns, Tim Jackson's lawn-care business in Palm Bay, FL: [trulawnsfl.com](https://trulawnsfl.com).
 
-Plain static HTML built by a small Node script. No framework runs in the browser; only the quote page loads JavaScript (one 9 KB file).
+Plain static HTML built by a small Node script. No framework runs in the browser; only the quote page loads JavaScript (two small files plus Cloudflare Turnstile).
 
 ## Pages
 
@@ -19,7 +19,7 @@ Every page has the call/text/email options (top strip on desktop, a bar at the b
 
 ## Change business details
 
-Almost everything lives in **`site.config.js`**: name, phone, email, towns served, hours, profile links, form keys and old-site redirects. Change something there and it changes on every page, in the footer, the contact bar and the search-engine data.
+Almost everything lives in **`site.config.js`**: name, phone, email, towns served, hours, profile links, quote-form settings and old-site redirects. Change something there and it changes on every page, in the footer, the contact bar and the search-engine data.
 
 - **Phone:** set both `e164` (`+13215497011`, used in links) and `display` (`(321) 549-7011`, what people see). It must match the Google Business Profile exactly.
 - **Placeholders:** anything still to confirm is written `[TIM: …]`. It shows highlighted in yellow on the page and is left out of the search-engine data. Each build lists all the remaining ones.
@@ -39,38 +39,34 @@ npm run lint
 npm run build        # production build into dist/
 ```
 
-`npm run serve` uses Google's test reCAPTCHA key, and its robots.txt keeps search engines out. `npm run build` stops if any form key is still `TODO_…`.
+`npm run serve` makes a development build whose robots.txt keeps search engines out. No keys are needed to build.
 
-### Form keys
+### Quote form
 
-The quote form sends through [EmailJS](https://www.emailjs.com) and checks [reCAPTCHA v2](https://www.google.com/recaptcha/admin). Put the keys in `site.config.js`, or in a `.env` file next to it (git ignores it):
+The quote form sends to the **mbs-forms** Worker (`https://forms.madebysadegh.work/submit`, repo NIZAR22/mbs-forms), which emails the lead to Tim and sends the visitor an auto-reply. There are no keys in this repo: who gets the email, the sender address and the reply promise are in the Worker's `src/config/clients.js` under `tru-lawns`.
 
-```
-EMAILJS_PUBLIC_KEY=...
-EMAILJS_SERVICE_ID=...
-EMAILJS_TEMPLATE_ID=...
-RECAPTCHA_SITE_KEY=...
-```
-
-In EmailJS:
-
-- Turn on **"Enable reCAPTCHA V2 verification"** in the template's settings, with the reCAPTCHA **secret** key.
-- Make the template use these fields: `{{from_name}}`, `{{contact_method}}`, `{{phone_number}}`, `{{reply_to}}`, `{{property_type}}`, `{{address}}`, `{{services}}`, `{{message}}` and `{{page_url}}`.
+- `site/js/mbs-form.js` sends the form. It's copied unchanged from the Worker repo's `frontend/mbs-form.js`; to update it, copy it again.
+- `site/js/quote-form.js` checks the fields first (the Call/Text/Email rules, phone format) and shows the thank-you.
+- `site.config.js` > `forms.quote`: the endpoint, the client id, the Turnstile site key and the reply promise shown after a send.
+- The lead email shows these fields: `name`, `preferred_contact`, `phone`, `email`, `property_type`, `address`, `services`, `message`. The Worker adds the page it came from.
+- It only accepts posts from the hostnames listed for `tru-lawns` in the Worker (trulawnsfl.com and www), so it can't be tested from localhost or a preview address until that's set up.
 
 ### Quote form spam protection
 
-`site/js/quote-form.js` stops spam in five layers. Each is explained in the file.
+Handled by the Worker, so a bot can't skip it by posting directly:
 
-1. **Honeypot:** a hidden field. If it's filled in, the form fakes a success and sends nothing.
-2. **Time trap:** sends within 3 seconds of the page loading are refused.
-3. **Content checks:** messages with more than 2 links, and names with no letters, are refused.
-4. **Submit lock:** the button is disabled while sending, and the same browser can't send again within 60 seconds.
-5. **reCAPTCHA v2:** verified by EmailJS on its server. This is the only layer a bot can't skip by calling EmailJS directly.
+1. **Cloudflare Turnstile:** the check box above the send button.
+2. **Honeypot:** a hidden field added by `mbs-form.js`.
+3. **Time trap:** sends within 3 seconds of the page loading are dropped.
+4. **Rate limit:** at most 5 sends a minute per visitor.
+5. **Content rules:** link-stuffed messages, spam phrases and bad phone numbers or emails are flagged "[Possible spam]" (still delivered, no auto-reply).
+
+The Worker answers "ok" when it drops a post, so a bot learns nothing. `quote-form.js` therefore won't send before Turnstile has finished or within 3 seconds, and tells the visitor why, so a real request is never silently lost.
 
 ## Deploying
 
 - **GitHub Pages:** `.github/workflows/deploy.yml` lints, tests, builds and publishes `dist/` to GitHub Pages on every push to `main`. It currently publishes the preview at [nizar22.github.io/TruLawns-website](https://nizar22.github.io/TruLawns-website/), so it builds with `BASE_PATH=/TruLawns-website/`.
-- **Cloudflare Pages:** set the build command to `npm run build`, the output folder to `dist`, and the four keys as environment variables. `dist/_redirects` (old-site 301s, with an nginx version in a comment) and `dist/_headers` (caching and security headers) are picked up automatically.
+- **Cloudflare Pages:** set the build command to `npm run build` and the output folder to `dist` (no environment variables needed). `dist/_redirects` (old-site 301s, with an nginx version in a comment) and `dist/_headers` (caching and security headers) are picked up automatically.
 
 ## Project layout
 

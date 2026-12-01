@@ -26,7 +26,7 @@ An owner-operated local crew: the person you talk to is the person responsible f
 ## Operating Context
 
 - Visitors arrive mostly from Google search and Google Maps on phones.
-- Leads arrive by phone call, text message, email, or the quote form (delivered by EmailJS to Tim's Gmail). The quote form asks how the visitor wants to be contacted (call, text or email).
+- Leads arrive by phone call, text message, email, or the quote form (sent through the mbs-forms Cloudflare Worker to Tim's inbox). The quote form asks how the visitor wants to be contacted (call, text or email).
 - Tim is in the field during the day; a text or a callback is normal.
 - Deploys are handled by Moira, not by this repo's maintainer. Hosting may move from GitHub Pages to Cloudflare Pages.
 - trulawnsfl.com currently points to an older site built by another developer; its URLs need 301 redirects to the new pages.
@@ -42,9 +42,9 @@ An owner-operated local crew: the person you talk to is the person responsible f
 - Founded 2018 (confirmed). Write "since 2018", never a number of years.
 - Residential mowing (confirmed): every other week in the growing season, once a month in the slow season.
 - Commercial: schedules are set around each property. Don't state a visit frequency, and don't mention contracts or agreements.
-- Open decisions, to stay as clearly marked placeholders: Google Business Profile URL, reply time after a quote request. The certificate-of-insurance offer on the Commercial page still needs Tim's confirmation.
+- Open decisions, to stay as clearly marked placeholders: Google Business Profile URL. The reply time after a quote request is "within 3 business days" (Nizar's decision, also set in the mbs-forms Worker). The certificate-of-insurance offer on the Commercial page still needs Tim's confirmation.
 - Out of scope, never to appear: an AI receptionist, 24/7 AI answering, Facebook posting.
-- Quote form spam protection must work on any static host (honeypot, time trap, reCAPTCHA v2 verified by EmailJS, content checks, submit lock).
+- Quote form spam protection runs in the mbs-forms Worker (Cloudflare Turnstile, honeypot, time trap, rate limit, content rules), so it works on any static host.
 - Must score 90+ on Lighthouse mobile in performance, accessibility, best practices and SEO.
 
 ## Brand Commitments
