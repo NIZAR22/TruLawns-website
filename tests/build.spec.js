@@ -102,7 +102,11 @@ test('every page links to both service pages and the quote form', () => {
 })
 
 test('images are WebP with width, height and alt text', () => {
-  for (const html of Object.values(pages)) {
+  for (const page of Object.values(pages)) {
+    // A <picture> serves WebP from its <source>; its <img> is the JPG fallback
+    const pictures = page.match(/<picture>[\s\S]*?<\/picture>/g) || []
+    for (const picture of pictures) expect(picture).toMatch(/<source type="image\/webp"/)
+    const html = page.replace(/<picture>[\s\S]*?<\/picture>/g, '')
     for (const img of html.match(/<img\b[^>]*>/g) || []) {
       expect(img).toMatch(/src="[^"]+\.webp"/)
       expect(img).toMatch(/width="\d+" height="\d+"/)
@@ -215,18 +219,33 @@ test('the email on every page is info@trulawnsfl.com (header, footer, contact ba
   expect(text(pages['/contact/'])).toContain('info@trulawnsfl.com')
 })
 
-test("home hero is Tim's original: banner, headline, Free Estimate to /quote/, call button", () => {
+test('home hero: banner, headline, trust line, Free Estimate, call button, badges', () => {
   const html = pages['/']
-  const banner = html.match(/<img[^>]*hero-banner[^>]*>/)[0]
-  // Loads first, never shifts the page, right size for every screen
-  expect(banner).toContain('fetchpriority="high"')
-  expect(banner).toContain('width="1376" height="692"')
-  expect(banner).toMatch(/srcset="[^"]*hero-banner-480\.webp 480w[^"]*hero-banner-1376\.webp 1376w"/)
-  expect(banner).not.toContain('loading="lazy"')
-  expect(text(html)).toContain('Expert Lawn Care in Palm Bay, FL')
-  // Wording exactly as Tim had it (text() leaves &amp; as written)
-  expect(text(html).replace(/\s+/g, ' ')).toContain('Licensed &amp; Insured • Residential &amp; Commercial • Free Estimates')
+  const picture = html.match(/<picture>[\s\S]*?<\/picture>/)[0]
+  // WebP in every size, a JPG for old browsers; loads first and never shifts
+  expect(picture).toMatch(/<source type="image\/webp" srcset="[^"]*hero-banner-480\.webp 480w[^"]*hero-banner-1376\.webp 1376w"/)
+  expect(picture).toContain('src="/img/hero-banner.jpg"')
+  expect(picture).toContain('width="1376" height="692"')
+  expect(picture).toContain('fetchpriority="high"')
+  expect(picture).not.toContain('loading="lazy"')
+  expect(fs.existsSync(path.join(out, 'img/hero-banner.jpg'))).toBe(true)
+
+  const words = text(html).replace(/\s+/g, ' ')
+  expect(words).toContain('Expert Lawn Care in Palm Bay, FL')
+  expect(words).toContain('Clear communication · Consistent crews · Managed on site')
+  expect(words).toContain('Insured · Homes, Businesses &amp; HOAs · Free Estimates')
   expect(html).toMatch(/<a class="btn btn-gold btn-xl hero__cta" href="\/quote\/">[\s\S]*?Free Estimate<\/a>/)
-  expect(html).toContain('<a class="call-fab" href="tel:+13215497011" aria-label="Call (321) 549-7011">')
+  expect(html).toContain('<a class="call-round" href="tel:+13215497011" aria-label="Call (321) 549-7011">')
   expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
+  // The crew photo sits below the themes section, lazy-loaded
+  expect(html.indexOf('crew-hoa-yard')).toBeGreaterThan(html.indexOf('id="why-heading"'))
+  expect(html.match(/<img[^>]*crew-hoa-yard[^>]*>/)[0]).toContain('loading="lazy"')
+})
+
+// The whole page source: text, meta descriptions, alt text and structured data
+test('no licensing claims, owner name, founder or absolute promises on any page', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    const found = html.match(/licens|\bTim\b|Jackson|\bowner|founder|same crew|every job|guarantee/gi)
+    expect([url, found]).toEqual([url, null])
+  }
 })

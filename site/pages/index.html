@@ -1,11 +1,10 @@
 ---
 title: Lawn Care in Palm Bay, FL | Tru Lawns
-description: Lawn mowing, trimming, mulch and cleanups for homes and commercial properties in Palm Bay and Brevard County. Licensed and insured. Call or text (321) 549-7011.
+description: Lawn mowing, trimming, mulch and cleanups for homes and commercial properties in Palm Bay and Brevard County. Insured. Call or text (321) 549-7011.
 bodyClass: home
 ---
-<!-- The original hero Tim chose: his Tru Lawns Turf and Landscape banner
-     (the logo is part of the image) fading into the deep green, then the
-     headline and the Free Estimate button. -->
+<!-- The original hero: the Tru Lawns Turf and Landscape banner (the big logo
+     is part of the image) fading into the deep green, everything centred. -->
 <section class="hero" aria-labelledby="page-heading">
   <div class="hero__banner">
     {{img hero-banner alt="Tru Lawns Turf and Landscape logo over a Florida lawn with a palm tree and a stone path" sizes="100vw" priority="true"}}
@@ -13,14 +12,15 @@ bodyClass: home
   <div class="hero__intro">
     <h1 id="page-heading">Expert Lawn Care in Palm Bay, FL</h1>
     <p class="hero__tagline">From precision mowing to full landscape maintenance, Tru Lawns delivers professional lawn care with results and consistency you can trust.</p>
-    <p class="hero__points"><span class="nowrap">Licensed &amp; Insured</span> • <span class="nowrap">Residential &amp; Commercial</span> • <span class="nowrap">Free Estimates</span></p>
-    <a class="btn btn-gold btn-xl hero__cta" href="{{link "/quote/"}}">{{icon note}} Free Estimate</a>
+    <!-- CONFIRM WITH TIM: "Consistent crews" and "Managed on site" -->
+    <p class="hero__points"><span class="nowrap">Clear communication ·</span> <span class="nowrap">Consistent crews ·</span> <span class="nowrap">Managed on site</span></p>
+    <div class="hero__actions">
+      <a class="btn btn-gold btn-xl hero__cta" href="{{link "/quote/"}}">{{icon note}} Free Estimate</a>
+      <a class="call-round" href="tel:{{business.phone.e164}}" aria-label="Call {{business.phone.display}}">{{icon phone}}</a>
+    </div>
+    <p class="hero__badges"><span class="nowrap">Insured ·</span> <span class="nowrap">Homes, Businesses &amp; HOAs ·</span> <span class="nowrap">Free Estimates</span></p>
   </div>
 </section>
-
-<!-- Round call button, fixed to the corner on wide screens. Phones have the
-     Call / Text / Email bar instead, so it's hidden there. -->
-<a class="call-fab" href="tel:{{business.phone.e164}}" aria-label="Call {{business.phone.display}}">{{icon phone}}</a>
 
 <section class="section doors" aria-labelledby="doors-heading">
   <div class="wrap">
@@ -38,21 +38,37 @@ bodyClass: home
   </div>
 </section>
 
-<section class="section about" aria-labelledby="about-heading">
-  <div class="wrap split">
-    <figure class="split__photo">
-      {{img front-lawn alt="A freshly mowed front lawn with trimmed shrubs, palms and red crotons in front of a Florida home" sizes="(min-width: 64em) 45vw, 100vw"}}
+<!-- CONFIRM WITH TIM -->
+<section class="section why" aria-labelledby="why-heading">
+  <div class="wrap">
+    <h2 id="why-heading">What you can count on</h2>
+    <ul class="why__list">
+      <li>
+        {{icon text class="icon why__icon"}}
+        <h3>Clear communication</h3>
+        <p>You know when we're coming, and we answer calls, texts and emails.</p>
+      </li>
+      <li>
+        {{icon calendar class="icon why__icon"}}
+        <h3>Consistency</h3>
+        <p>Regular crews who know your property, on a schedule you can count on.</p>
+      </li>
+      <li>
+        {{icon check class="icon why__icon"}}
+        <h3>Managed on site</h3>
+        <p>Work is overseen on the property so details don't get missed.</p>
+      </li>
+    </ul>
+    <p class="why__since">Serving Brevard since {{business.foundedYear}}</p>
+  </div>
+</section>
+
+<section class="section crew" aria-label="Our crew">
+  <div class="wrap">
+    <figure class="crew__photo">
+      {{img crew-hoa-yard alt="Tru Lawns crew with an Oak Grove HOA Yard of the Month sign on a freshly mowed lawn" sizes="(min-width: 56em) 52rem, 100vw"}}
+      <figcaption>The Tru Lawns team with an Oak Grove HOA Yard of the Month sign.</figcaption>
     </figure>
-    <div class="split__text">
-      <h2 id="about-heading">The person you call is the person who does the work</h2>
-      <p>{{business.name}} is {{business.owner}}'s company. Tim works on the crew, so the yard you described on the phone is the yard he shows up to.</p>
-      <ul class="checks">
-        <li>{{icon check}} One phone number for quotes, schedule changes and questions: call or text {{business.phone.display}}</li>
-        <li>{{icon check}} We tell you about anything we notice on your property</li>
-        {{#if business.licensedInsured}}<li>{{icon check}} Licensed and insured</li>{{/if}}
-        <li>{{icon check}} Serving Brevard since {{business.foundedYear}}</li>
-      </ul>
-    </div>
   </div>
 </section>
 

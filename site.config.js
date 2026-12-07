@@ -61,7 +61,6 @@ module.exports = {
 
   business: {
     name: 'Tru Lawns',
-    owner: 'Tim Jackson',
     // schema.org type. LandscapingBusiness is NOT a schema.org type
     // (schema.org/LandscapingBusiness is a 404), so this is LocalBusiness.
     schemaType: 'LocalBusiness',
@@ -111,7 +110,8 @@ module.exports = {
     },
     // Shown as "since 2018" (never a number of years, which goes out of date)
     foundedYear: 2018,
-    licensedInsured: true,
+    // Shown as "Insured". Licensing is deliberately not advertised.
+    insured: true,
 
     // Profiles that are the same business (schema.org sameAs). Placeholders
     // are left out of the schema automatically.
@@ -172,6 +172,8 @@ module.exports = {
     // A photo is never made wider than it is, so 1600 only adds a full-size
     // copy of photos wider than 1200 (the home banner, 1376px).
     imageWidths: [480, 800, 1200, 1600],
+    // Images in site/img that also get a JPG copy for browsers without WebP
+    jpgFallback: ['hero-banner'],
     // Put the CSS inside each page: fastest first paint for a small site
     inlineCss: true
   }

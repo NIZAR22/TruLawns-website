@@ -13,6 +13,9 @@ const reviews = [
   },
   {
     name: 'Sean R.',
+    // Not shown: it names the owner, who doesn't want to be the face of the
+    // business. A customer's words aren't edited, so the review is held back.
+    hidden: true,
     audience: 'home',
     text: 'Tim is awesome! He always shows up and cuts the lawn with perfection. If you are looking for a good honest lawn guy, Tim is you dude.'
   },
@@ -43,12 +46,14 @@ const reviews = [
   }
 ]
 
+const shown = reviews.filter(r => !r.hidden)
+
 module.exports = {
-  all: reviews,
+  all: shown,
   // Homes page: everything but the business review
-  home: reviews.filter(r => r.audience !== 'business'),
+  home: shown.filter(r => r.audience !== 'business'),
   // Businesses page: the business review first, then the general one
-  business: reviews.filter(r => r.audience !== 'home'),
-  // Home page: a short pick (Sean names Tim; Tammy speaks for a company)
-  featured: ['Sean R.', 'Jade Z.', 'Tammy L.'].map(name => reviews.find(r => r.name === name))
+  business: shown.filter(r => r.audience !== 'home'),
+  // Home page: a short pick (Tammy speaks for a company)
+  featured: ['Patrick K.', 'Jade Z.', 'Tammy L.'].map(name => shown.find(r => r.name === name))
 }
