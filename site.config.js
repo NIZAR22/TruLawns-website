@@ -56,7 +56,8 @@ module.exports = {
     // Image in site/img used as the logo in search-engine data
     logoImage: 'logo',
     // Link-preview image in site/static (1200x630)
-    ogImage: 'og-image.png'
+    ogImage: 'og-image.png',
+    ogImageAlt: 'Tru Lawns Turf and Landscape: Lawn Care in Palm Bay, FL'
   },
 
   business: {
