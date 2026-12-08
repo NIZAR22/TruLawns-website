@@ -219,7 +219,7 @@ test('the email on every page is info@trulawnsfl.com (header, footer, contact ba
   expect(text(pages['/contact/'])).toContain('info@trulawnsfl.com')
 })
 
-test('home hero: banner, headline, trust line, Free Estimate, call button, badges', () => {
+test('home hero: banner, headline, trust line, Free Estimate as the one button, badges', () => {
   const html = pages['/']
   const picture = html.match(/<picture>[\s\S]*?<\/picture>/)[0]
   // WebP in every size, a JPG for old browsers; loads first and never shifts
@@ -235,7 +235,9 @@ test('home hero: banner, headline, trust line, Free Estimate, call button, badge
   expect(words).toContain('Clear communication · Consistent crews · Managed on site')
   expect(words).toContain('Insured · Homes, Businesses &amp; HOAs · Free Estimates')
   expect(html).toMatch(/<a class="btn btn-gold btn-xl hero__cta" href="\/quote\/">[\s\S]*?Free Estimate<\/a>/)
-  expect(html).toContain('<a class="call-round" href="tel:+13215497011" aria-label="Call (321) 549-7011">')
+  // Calling stays in the header and the phone action bar, not in the hero
+  const actions = html.match(/<div class="hero__actions">[\s\S]*?<\/div>/)[0]
+  expect(actions.match(/<a /g)).toHaveLength(1)
   expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
   // The crew photo sits below the themes section, lazy-loaded
   expect(html.indexOf('crew-hoa-yard')).toBeGreaterThan(html.indexOf('id="why-heading"'))

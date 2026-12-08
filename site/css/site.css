@@ -341,12 +341,10 @@ mark.placeholder {
 .hero__points { color: var(--off-white); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); font-weight: 700; margin: 0 auto 1.75rem; }
 .hero__badges { color: var(--on-dark-soft); font-size: 1rem; font-weight: 600; margin: 1.75rem auto 0; }
 
-/* Phones: the estimate button full width, the round call button under it */
-.hero__actions { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-.hero__actions .hero__cta { align-self: stretch; }
+/* The estimate button: full width on phones, centred at its own width above */
+.hero__actions { display: grid; }
 @media (min-width: 40em) {
-  .hero__actions { flex-direction: row; justify-content: center; gap: 1.25rem; }
-  .hero__actions .hero__cta { align-self: center; }
+  .hero__actions { justify-content: center; }
 }
 
 .btn-xl { min-height: 4rem; padding-inline: 2.5rem; font-size: 1.25rem; }
@@ -354,16 +352,6 @@ mark.placeholder {
 .hero__cta .icon { width: 1.4em; height: 1.4em; }
 
 .page-hero a:not(.btn) { color: var(--off-white); text-decoration-color: var(--gold); }
-
-/* Round call button beside Free Estimate; the light ring keeps it clear on green */
-.call-round {
-  display: grid; place-items: center; flex: none;
-  width: 4rem; height: 4rem; border-radius: 50%;
-  border: 2px solid var(--off-white);
-  background: var(--mower); color: var(--white);
-}
-.call-round:hover { background: var(--turf); color: var(--white); }
-.call-round .icon { width: 1.75rem; height: 1.75rem; }
 
 /* ---- Inner page hero ------------------------------------------------------ */
 
