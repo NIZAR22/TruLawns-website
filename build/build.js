@@ -350,6 +350,13 @@ function redirects (config) {
 /** _headers for Cloudflare Pages / Netlify: long cache for hashed files, basic security headers */
 function headers () {
   return [
+    '# Keep every *.pages.dev address (production and branch previews) out of search;',
+    '# the custom domain is the only public copy. Cloudflare matches these by hostname.',
+    'https://:project.pages.dev/*',
+    '  X-Robots-Tag: noindex',
+    'https://:version.:project.pages.dev/*',
+    '  X-Robots-Tag: noindex',
+    '',
     '/*',
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: strict-origin-when-cross-origin',
