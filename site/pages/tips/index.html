@@ -1,0 +1,32 @@
+---
+title: Lawn Care Tips for Brevard County | TruLawns
+description: Plain-English lawn care tips for Brevard County homeowners: hedges, fertilizer rules, hurricane prep, summer care, sod and choosing a lawn service.
+bodyClass: tips
+crumb: Lawn tips
+---
+<section class="page-hero" aria-labelledby="page-heading">
+  <div class="wrap page-hero__inner page-hero__inner--text">
+    <div class="page-hero__text">
+      <p class="crumbs"><a href="{{link "/"}}">Home</a> &rsaquo; Lawn tips</p>
+      <h1 id="page-heading">Lawn Care Tips for Brevard County</h1>
+      <p class="lede">Short, practical guides for Palm Bay, Melbourne and nearby yards, from the crew that looks after them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section doors" aria-labelledby="cards-heading">
+  <div class="wrap">
+    <h2 id="cards-heading">All tips</h2>
+    <div class="doors__grid">
+      {{#each landing.tips}}
+      <a class="door" href="{{link this.path}}">
+        <span class="door__title">{{this.title}}</span>
+        <span class="door__text">{{this.summary}}</span>
+        <span class="door__more">Read tip {{icon arrow}}</span>
+      </a>
+      {{/each}}
+    </div>
+  </div>
+</section>
+
+{{> closing-cta}}

@@ -38,7 +38,7 @@ function clean (value) {
   return value
 }
 
-const HUBS = { locations: 'Locations', services: 'Services' }
+const HUBS = { locations: 'Locations', services: 'Services', tips: 'Lawn tips' }
 
 /**
  * BreadcrumbList for /locations/... and /services/... pages: Home > hub > page
@@ -152,7 +152,23 @@ function buildSchema (config, page, assets) {
     })
   }
 
-  // Breadcrumbs on every page below a hub (/locations/..., /services/...)
+  // Articles (page.article): the business is both author and publisher
+  if (page.path && page.article) {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${site.url}${page.path}#article`,
+      headline: page.crumb || page.title,
+      description: page.description,
+      url: `${site.url}${page.path}`,
+      mainEntityOfPage: { '@id': `${site.url}${page.path}#webpage` },
+      author: { '@id': businessId },
+      publisher: { '@id': businessId },
+      datePublished: page.published,
+      dateModified: page.modified || page.published
+    })
+  }
+
+  // Breadcrumbs on every page below a hub (/locations/..., /services/..., /tips/...)
   const crumbs = breadcrumbs(config, page)
   if (crumbs) graph.push(crumbs)
 

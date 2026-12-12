@@ -148,7 +148,7 @@ test('old-site URLs redirect 301, with and without the trailing slash', () => {
 
 test('sitemap lists every page but the 404; robots and redirects files exist', () => {
   const sitemap = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')
-  expect((sitemap.match(/<loc>/g) || []).length).toBe(20)
+  expect((sitemap.match(/<loc>/g) || []).length).toBe(29)
   expect(sitemap).toContain('/locations/melbourne-fl/')
   expect(sitemap).toContain('/services/lawn-care/')
   expect(sitemap).not.toContain('404')
@@ -413,10 +413,64 @@ test('landing pages: valid JSON-LD with breadcrumbs, scoped areaServed and no ra
 })
 
 test('redirects: no source is a real page, and every target is a real page (one hop)', () => {
-  const built = new Set(Object.keys(pages).concat(landing().map(p => p.url)))
+  const built = new Set(Object.keys(pages).concat(landing().map(p => p.url), tipPages().map(p => p.url)))
   for (const rule of config.redirects) {
     const from = rule.from.endsWith('/') ? rule.from : rule.from + '/'
     expect(built.has(from)).toBe(false)
     expect(built.has(rule.to)).toBe(true)
+  }
+})
+
+// ---- Lawn tips ------------------------------------------------------------------
+
+const tipPages = () => walk(path.join(out, 'tips')).filter(f => f.endsWith('index.html'))
+  .map(file => ({ url: '/' + path.relative(out, file).replace(/\\/g, '/').replace(/index\.html$/, ''), html: fs.readFileSync(file, 'utf8') }))
+
+test('tips: hub and 8 articles, each with one h1, unique title, canonical, Article and breadcrumb JSON-LD', () => {
+  const pagesByUrl = tipPages()
+  expect(pagesByUrl.map(p => p.url).sort()).toEqual(['/tips/', ...config.landing.tips.map(t => t.path)].sort())
+  const titles = new Set()
+  for (const { url, html } of pagesByUrl) {
+    expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
+    const title = html.match(/<title>(.*?)<\/title>/)[1]
+    expect(title.replace(/&#39;/g, "'").length).toBeLessThanOrEqual(60)
+    expect(titles.has(title)).toBe(false)
+    titles.add(title)
+    expect(html.match(/name="description" content="(.*?)"/)[1].length).toBeLessThanOrEqual(155)
+    expect(html).toContain(`<link rel="canonical" href="https://trulawnsfl.com${url}">`)
+    expect(html).not.toMatch(/noindex/)
+    const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]
+    expect(raw).not.toMatch(/aggregateRating|review|FAQPage/i)
+    const graph = JSON.parse(raw)['@graph']
+    expect(graph.some(n => n['@type'] === 'BreadcrumbList')).toBe(true)
+    if (url !== '/tips/') {
+      const article = graph.find(n => n['@type'] === 'Article')
+      expect(article.author).toEqual({ '@id': 'https://trulawnsfl.com/#business' })
+      expect(article.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(words(html)).toBeGreaterThanOrEqual(600)
+      expect(words(html)).toBeLessThanOrEqual(900)
+      expect(html).toContain('href="/quote/"')
+      expect(html).toMatch(/href="\/services\/[a-z-]+\/"/)
+      expect(html).toMatch(/Updated [A-Z][a-z]+ \d{4}/)
+    }
+    const t = text(html).replace(/no contracts( ever| to sign)?/gi, '')
+    expect(t).not.toMatch(/licensed|Tru Lawns|contract|agreement|guarantee|always|every time|same crew/i)
+  }
+})
+
+test('tips: linked from the footer only (not the header, not the home page body)', () => {
+  const body = html => html.match(/<main[\s\S]*?<\/main>/)[0]
+  const header = html => html.match(/<header[\s\S]*?<\/header>/)[0]
+  expect(pages['/']).toContain('<li><a href="/tips/">Lawn tips</a></li>')
+  expect((pages['/'].match(/href="\/tips\/"/g) || []).length).toBe(1)
+  expect(header(pages['/'])).not.toContain('/tips/')
+  expect(body(pages['/'])).not.toContain('/tips/')
+  for (const html of Object.values(pages)) expect(header(html)).not.toContain('/tips/')
+})
+
+test('service pages carry a tip line that links to an article', () => {
+  for (const service of config.landing.services) {
+    const html = landing().find(p => p.url === service.path).html
+    expect(html).toMatch(/Helpful tip: <a href="\/tips\/[a-z-]+\/">/)
   }
 })
