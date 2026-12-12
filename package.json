@@ -8,11 +8,13 @@
     "build:dev": "node build/build.js --dev",
     "serve": "node build/build.js --dev && node build/serve.js",
     "preview": "node build/serve.js",
-    "lint": "eslint build site/js tests site.config.js",
+    "lint": "eslint build site/js tests e2e playwright.config.js site.config.js",
     "test": "jest",
-    "test:unit": "jest"
+    "test:unit": "jest",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "eslint": "^7.32.0",
     "eslint-config-standard": "^16.0.3",
     "eslint-plugin-import": "^2.25.3",

@@ -24,3 +24,7 @@ yarn-error.log*
 *.sw?
 # Full-size photo originals (not committed)
 /site/img/originals/
+
+# Playwright
+/test-results/
+/playwright-report/

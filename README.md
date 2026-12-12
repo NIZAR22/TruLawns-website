@@ -79,3 +79,15 @@ PRODUCT.md         who the site is for and what it must never claim
 DESIGN.md          colors, type, components
 TEMPLATE-NOTES.md  what's reusable for other client sites
 ```
+
+## End-to-end tests for the quote form
+
+`npm run test:e2e` drives the real quote form in Chrome (Playwright) at 375px and 1280px against a **preview** address, never the live site:
+
+```
+E2E_URL=https://e2e-tests.trulawns-website.pages.dev npm run test:e2e
+```
+
+- The preview must be built with Cloudflare's always-pass **test** Turnstile key. That happens when `E2E_TURNSTILE_TEST_KEY=1` is set for the build or Cloudflare builds the `e2e-tests` branch. The build refuses to use it for `main`, and the tests refuse to run if the page doesn't carry the test key.
+- Nothing is emailed: for preview origins the mbs-forms Worker answers `{dryRun: true, alert: {...}}` and the tests check that.
+- The Worker allows 5 posts a minute per visitor, so the suite spaces its posts about 12.5 seconds apart. A full run takes roughly 15 minutes.

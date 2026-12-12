@@ -232,6 +232,38 @@ test('the footer credit links out with rel and UTM parameters, and renders nothi
   expect(render(footer, base, { partials, helpers })).not.toContain('site-footer__credit')
 })
 
+test('the commercial quote button goes to /quote/ with nothing preselected', () => {
+  expect(pages['/commercial/']).toMatch(/<a class="btn btn-gold btn-lg" href="\/quote\/">Request a commercial quote/)
+  expect(pages['/commercial/']).not.toContain('property_type=Commercial')
+})
+
+describe('Turnstile test key (form tests only)', () => {
+  const build = env => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-key-'))
+    try {
+      execFileSync(process.execPath, ['build/build.js', '--dev', '--out', dir], { cwd: path.join(__dirname, '..'), stdio: 'pipe', env: { ...process.env, CF_PAGES_BRANCH: '', E2E_TURNSTILE_TEST_KEY: '', ...env } })
+      return fs.readFileSync(path.join(dir, 'quote/index.html'), 'utf8')
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  }
+  const key = html => html.match(/data-sitekey="([^"]*)"/)[1]
+
+  test('a normal build uses the real site key', () => {
+    expect(key(build({}))).toBe(config.forms.quote.turnstileSiteKey)
+    expect(key(build({ CF_PAGES_BRANCH: 'final-polish' }))).toBe(config.forms.quote.turnstileSiteKey)
+  })
+  test('E2E_TURNSTILE_TEST_KEY=1 on a preview build uses the always-pass test key', () => {
+    expect(key(build({ E2E_TURNSTILE_TEST_KEY: '1', CF_PAGES_BRANCH: 'some-preview' }))).toBe('1x00000000000000000000AA')
+    expect(key(build({ CF_PAGES_BRANCH: 'e2e-tests' }))).toBe('1x00000000000000000000AA')
+  })
+  test('the test key can never be built for main', () => {
+    expect(() => build({ E2E_TURNSTILE_TEST_KEY: '1', CF_PAGES_BRANCH: 'main' })).toThrow()
+    expect(() => build({ E2E_TURNSTILE_TEST_KEY: '1', NODE_ENV: 'production' })).toThrow()
+  })
+  test('the real key is not the test key', () => {
+    expect(config.forms.quote.turnstileSiteKey).not.toMatch(/^1x0+AA$/)
+  })
+})
+
 test('the email on every page is info@trulawnsfl.com (header, footer, contact bar)', () => {
   for (const [url, html] of Object.entries(pages)) {
     expect([url, html.includes('href="mailto:info@trulawnsfl.com"')]).toEqual([url, true])
