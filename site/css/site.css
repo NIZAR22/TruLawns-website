@@ -131,7 +131,7 @@ main:focus { outline: none; }
 .note { color: var(--ink-soft); margin-top: 2rem; max-width: 46em; }
 
 .crumbs { font-size: 0.9375rem; margin-bottom: 1rem; color: inherit; opacity: 0.92; }
-.crumbs a { color: inherit; }
+.crumbs a { color: inherit; display: inline-block; padding: 0.65rem 0.25rem; margin: -0.65rem -0.25rem; } /* 44px tap row without moving the line */
 
 .break-at { overflow-wrap: anywhere; }
 .nowrap { white-space: nowrap; }
@@ -553,13 +553,15 @@ mark.placeholder {
 @media (min-width: 64em) {
   .quote-page__grid {
     grid-template-columns: 0.8fr 1.2fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: 1fr auto;
     grid-template-areas: "intro form" "next form";
     column-gap: 4rem; row-gap: 0;
     align-items: start;
   }
-  /* Stays in view beside the long form */
-  .quote-page__next { margin-top: 2.5rem; position: sticky; top: 2rem; }
+  /* The intro stays in view beside the long form; the steps sit by its end */
+  .quote-page__intro { align-self: stretch; }
+  .quote-page__sticky { position: sticky; top: 2rem; }
+  .quote-page__next { margin-top: 2.5rem; align-self: end; }
 }
 
 .quote-form, .quote-form [data-form-body] { display: grid; gap: 1.5rem; }
@@ -660,6 +662,7 @@ mark.placeholder {
 .contact-facts dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
 .contact-facts dt .icon { color: var(--mower); width: 1.15em; height: 1.15em; }
 .contact-facts dd { margin: 0 0 0 1.65rem; }
+.contact-facts dd a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .contact-page__quote { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 1.1875rem; font-weight: 600; }
 
 @media (min-width: 64em) {
@@ -694,7 +697,7 @@ mark.placeholder {
   border-top: 1px solid rgba(247, 250, 248, 0.14);
 }
 .site-footer__base p { margin: 0; font-size: 0.8125rem; color: var(--on-dark-soft); }
-.site-footer__credit a { display: inline-block; padding-block: 0.4rem; margin-block: -0.4rem; color: var(--off-white); }
+.site-footer__credit a { display: inline-block; padding-block: 0.8125rem; margin-block: -0.8125rem; color: var(--off-white); } /* 44px tap row, no visual change */
 .site-footer__credit a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 2px; }
 @media (min-width: 40em) {
   .site-footer__base { flex-direction: row; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; text-align: left; }
