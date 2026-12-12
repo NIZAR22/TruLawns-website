@@ -65,7 +65,7 @@ The Worker answers "ok" when it drops a post, so a bot learns nothing. `quote-fo
 
 ## Deploying
 
-- **Hosting:** Cloudflare Pages only. There is no GitHub Pages deploy (the workflow was removed and Pages is switched off in the repo settings), so the only public copy is trulawnsfl.com. Every `*.pages.dev` address sends `X-Robots-Tag: noindex` (see `_headers`) and every page has a canonical link to https://trulawnsfl.com.
+- **Hosting:** Cloudflare Pages only. The only public copy is trulawnsfl.com. Every `*.pages.dev` address sends `X-Robots-Tag: noindex` (see `_headers`) and every page has a canonical link to https://trulawnsfl.com.
 - **Cloudflare Pages:** set the build command to `npm run build` and the output folder to `dist` (no environment variables needed). `dist/_redirects` (old-site 301s, with an nginx version in a comment) and `dist/_headers` (caching and security headers) are picked up automatically.
 
 ## Project layout

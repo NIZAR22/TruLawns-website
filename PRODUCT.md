@@ -28,7 +28,7 @@ A local team that sells communication, consistency and on-site management. The c
 - Visitors arrive mostly from Google search and Google Maps on phones.
 - Leads arrive by phone call, text message, email, or the quote form (sent through the mbs-forms Cloudflare Worker to Tim's inbox). The quote form asks how the visitor wants to be contacted (call, text or email).
 - Tim is in the field during the day; a text or a callback is normal.
-- Deploys are handled by Moira, not by this repo's maintainer. Hosting may move from GitHub Pages to Cloudflare Pages.
+- Deploys are handled by Moira, not by this repo's maintainer. Hosting is Cloudflare Pages.
 - trulawnsfl.com currently points to an older site built by another developer; its URLs need 301 redirects to the new pages.
 
 ## Capabilities and Constraints
