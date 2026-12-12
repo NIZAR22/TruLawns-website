@@ -1,7 +1,7 @@
 {
   "name": "trulawns-website",
   "version": "1.0.0",
-  "description": "Tru Lawns: lawn care in Palm Bay and Brevard County, FL. Static site.",
+  "description": "TruLawns: lawn care in Palm Bay and Brevard County, FL. Static site.",
   "private": true,
   "scripts": {
     "build": "node build/build.js",

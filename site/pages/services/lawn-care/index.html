@@ -1,0 +1,76 @@
+---
+title: Lawn Mowing and Care in Palm Bay, FL | TruLawns
+description: Regular lawn mowing, edging and string trimming for homes, HOAs and businesses in Palm Bay and Brevard County. Insured, no contracts. Free quote.
+bodyClass: services
+service: lawn-care
+serviceType: Lawn mowing and care
+serviceName: Lawn Care and Mowing
+crumb: Lawn care and mowing
+---
+<section class="page-hero" aria-labelledby="page-heading">
+  <div class="wrap page-hero__inner">
+    <div class="page-hero__text">
+      <p class="crumbs"><a href="{{link "/"}}">Home</a> &rsaquo; <a href="{{link "/services/"}}">Services</a> &rsaquo; Lawn care and mowing</p>
+      <h1 id="page-heading">Lawn Care and Mowing in Palm Bay and Brevard County</h1>
+      <p class="lede">A mowed lawn with clean edges is the foundation of a good-looking property. We handle the regular work so you can forget about it.</p>
+      <div class="actions">
+        <a class="btn btn-gold btn-lg" href="{{link "/quote/"}}">Get a free quote {{icon arrow}}</a>
+        <a class="btn btn-outline-light btn-lg" href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a>
+      </div>
+    </div>
+    <figure class="page-hero__photo">
+      {{img residential alt="Freshly mowed front lawn with palms and landscape beds beside a driveway and sidewalk in front of a white single-story home on a residential street" sizes="(min-width: 64em) 40vw, 100vw" priority="true"}}
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="included-heading">
+  <div class="wrap">
+    <div class="prose">
+      <h2 id="included-heading">What a mowing visit includes</h2>
+      <ul>
+        <li>Mowing the lawn</li>
+        <li>Edging along walks, drives and beds</li>
+        <li>String trimming around fences, trees and corners</li>
+        <li>Blowing clippings off walks and drives</li>
+      </ul>
+      <p>Each visit starts with the mower and ends with a clean pavement. We cut the lawn, edge the sidewalk and driveway lines, trim the spots a mower can not reach, and blow clippings back onto the grass or off the hard surfaces before we load up.</p>
+      <p>Because we visit on a schedule, your lawn never gets far ahead of us. In the growing season that means every other week. In the slow season, when growth drops off, we come once a month.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="who-heading">
+  <div class="wrap">
+    <div class="prose">
+      <h2 id="who-heading">For homes and commercial properties</h2>
+      <p>Homeowners use us for the weekly worry they no longer have. HOA boards, property managers and owners of retail, office and rental properties use us for the consistent look that comes from the same standard on each visit. Either way, there are no contracts, the quote is free, and our crew is insured.</p>
+      <p>See also <a href="{{link "/residential/"}}">lawn care for homes</a> and <a href="{{link "/commercial/"}}">commercial lawn care</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="extra-heading">
+  <div class="wrap">
+    <div class="prose">
+      <h2 id="extra-heading">What to expect from the first visit</h2>
+      <p>After you ask for a quote, we look at the property and tell you the price before any work begins. Once you are on the schedule, the routine repeats: mow, edge, trim, blow off and move on. If the lawn has been left a long time, we may suggest a <a href="{{link "/services/yard-cleanups/"}}">yard cleanup</a> first so regular visits start from a good place. Need more than mowing? Add <a href="{{link "/services/hedge-trimming/"}}">hedge trimming</a> or <a href="{{link "/services/mulch-installation/"}}">mulch</a> to the same visits.</p>
+      <h3>How often will you mow my lawn?</h3>
+      <p>Every other week in the growing season, and once a month in the slow season.</p>
+      <h3>Is there anything to sign?</h3>
+      <p>No. There are no contracts, and the quote is free.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section area" aria-labelledby="areas-heading">
+  <div class="wrap">
+    <h2 id="areas-heading">Areas we serve</h2>
+    <p class="lede">We offer lawn care and mowing in each of these towns. Pick yours to see more.</p>
+    <ul class="chip-links">
+      {{#each landing.towns}}<li><a href="{{link this.path}}">{{this.name}}</a></li>{{/each}}
+    </ul>
+  </div>
+</section>
+
+{{> closing-cta}}

@@ -49,7 +49,7 @@ test('structured data is a LocalBusiness with both services and no street addres
   for (const html of Object.values(pages)) {
     const json = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
     const business = json['@graph'].find(n => n['@type'] === 'LocalBusiness')
-    expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', email: 'info@trulawnsfl.com', url: `${config.site.url}/` })
+    expect(business).toMatchObject({ name: 'TruLawns', telephone: '+13215497011', email: 'info@trulawnsfl.com', url: `${config.site.url}/` })
     expect(business.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Palm Bay', addressRegion: 'FL', addressCountry: 'US' })
     expect(business.areaServed.map(a => a.name)).toEqual(
       ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar', 'Indialantic', 'Melbourne Beach'].map(t => `${t}, FL`))
@@ -138,17 +138,19 @@ test('confirmed facts show on the pages; contracts are never mentioned', () => {
 
 test('old-site URLs redirect 301, with and without the trailing slash', () => {
   const lines = fs.readFileSync(path.join(out, '_redirects'), 'utf8').split(/\r?\n/)
-  for (const rule of ['/contact-us/ /contact/ 301', '/contact-us /contact/ 301', '/services/lawn-care /residential/ 301', '/about-us / 301']) {
+  for (const rule of ['/contact-us/ /contact/ 301', '/contact-us /contact/ 301', '/locations/lawn-care-fl /services/lawn-care/ 301', '/about-us / 301']) {
     expect(lines).toContain(rule)
   }
-  expect(lines.filter(l => l.startsWith('/') && l.endsWith(' 301'))).toHaveLength(60)
+  expect(lines.filter(l => l.startsWith('/') && l.endsWith(' 301'))).toHaveLength(62)
   // nginx copy: one rule per old page
-  expect(lines.filter(l => l.startsWith('# location '))).toHaveLength(30)
+  expect(lines.filter(l => l.startsWith('# location '))).toHaveLength(31)
 })
 
-test('sitemap lists the five pages; robots and redirects files exist', () => {
+test('sitemap lists every page but the 404; robots and redirects files exist', () => {
   const sitemap = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')
-  expect((sitemap.match(/<loc>/g) || []).length).toBe(5)
+  expect((sitemap.match(/<loc>/g) || []).length).toBe(20)
+  expect(sitemap).toContain('/locations/melbourne-fl/')
+  expect(sitemap).toContain('/services/lawn-care/')
   expect(sitemap).not.toContain('404')
   expect(fs.existsSync(path.join(out, 'robots.txt'))).toBe(true)
   expect(fs.readFileSync(path.join(out, '_redirects'), 'utf8')).toContain('nginx')
@@ -323,12 +325,98 @@ test('footer: Facebook is in Get in touch after the email; not in the brand colu
     expect(brand).toContain('Insured')
     expect(brand).not.toContain('Facebook')
     const touch = footer.match(/<h2 class="site-footer__heading">Get in touch<\/h2>[\s\S]*?<\/ul>/)[0]
-    expect(touch.indexOf('Tru Lawns on Facebook')).toBeGreaterThan(touch.indexOf('mailto:info@trulawnsfl.com'))
-    expect(touch.indexOf('Tru Lawns on Facebook')).toBeLessThan(touch.indexOf('Palm Bay, FL'))
-    expect(touch).toMatch(/<li><a href="https:\/\/www\.facebook\.com[^"]*" rel="noopener" target="_blank">[\s\S]*Tru Lawns on Facebook<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/li>/)
+    expect(touch.indexOf('TruLawns on Facebook')).toBeGreaterThan(touch.indexOf('mailto:info@trulawnsfl.com'))
+    expect(touch.indexOf('TruLawns on Facebook')).toBeLessThan(touch.indexOf('Palm Bay, FL'))
+    expect(touch).toMatch(/<li><a href="https:\/\/www\.facebook\.com[^"]*" rel="noopener" target="_blank">[\s\S]*TruLawns on Facebook<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/li>/)
     const base = footer.match(/<div class="wrap site-footer__base">[\s\S]*?<\/div>/)[0]
     expect(base).not.toContain('Facebook')
     expect(base.match(/<p[ >]/g)).toHaveLength(2)
     expect(base.indexOf('© ')).toBeLessThan(base.indexOf('Designed and cared for by'))
+  }
+})
+
+// ---- Town and service landing pages -----------------------------------------
+
+const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+  entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)])
+const landing = () => walk(out)
+  .filter(file => /[\\/](locations|services)[\\/](.+[\\/])?index\.html$/.test(file))
+  .map(file => ({ url: '/' + path.relative(out, file).replace(/\\/g, '/').replace(/index\.html$/, ''), html: fs.readFileSync(file, 'utf8') }))
+const mainText = html => text((html.match(/<main[\s\S]*?<\/main>/) || [''])[0].replace(/<svg[\s\S]*?<\/svg>/g, ''))
+const words = html => mainText(html).split(/\s+/).filter(Boolean).length
+
+test('15 landing pages: 7 towns, 6 services and 2 hubs', () => {
+  const urls = landing().map(p => p.url).sort()
+  const expected = [
+    '/locations/', '/services/',
+    ...config.landing.towns.map(t => t.path),
+    ...config.landing.services.map(s => s.path)
+  ].sort()
+  expect(urls).toEqual(expected)
+})
+
+test('landing pages: one h1, unique title (60 max), description (155 max), canonical, copy length', () => {
+  const titles = new Set()
+  for (const { url, html } of landing()) {
+    expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
+    const title = html.match(/<title>(.*?)<\/title>/)[1]
+    const description = html.match(/<meta name="description" content="(.*?)"/)[1]
+    expect(title.length).toBeLessThanOrEqual(60)
+    expect(description.length).toBeLessThanOrEqual(155)
+    expect(titles.has(title)).toBe(false)
+    titles.add(title)
+    expect(html).toContain(`<link rel="canonical" href="https://trulawnsfl.com${url}">`)
+    expect(words(html)).toBeGreaterThanOrEqual(350)
+    expect(words(html)).toBeLessThanOrEqual(600)
+  }
+})
+
+test('landing pages: quote link, phone link, no banned wording, no street address', () => {
+  for (const { html } of landing()) {
+    expect(html).toContain('href="/quote/"')
+    expect(html).toContain('href="tel:+13215497011"')
+    const t = text(html).replace(/no contracts( ever| to sign)?/gi, '')
+    expect(t).not.toMatch(/licensed|Tru Lawns|contract|agreement|guarantee|always|every time|same crew/i)
+    expect(html).not.toMatch(/\d+\s+[A-Z][a-z]+\s+(Street|St\.|Avenue|Ave\.|Road|Rd\.|Boulevard|Blvd)/)
+  }
+})
+
+test('town pages link every service; service pages link every town; hubs link all', () => {
+  const pagesByUrl = Object.fromEntries(landing().map(p => [p.url, p.html]))
+  for (const town of config.landing.towns) {
+    for (const service of config.landing.services) expect(pagesByUrl[town.path]).toContain(`href="${service.path}"`)
+  }
+  for (const service of config.landing.services) {
+    for (const town of config.landing.towns) expect(pagesByUrl[service.path]).toContain(`href="${town.path}"`)
+  }
+  for (const town of config.landing.towns) expect(pagesByUrl['/locations/']).toContain(`href="${town.path}"`)
+  for (const service of config.landing.services) expect(pagesByUrl['/services/']).toContain(`href="${service.path}"`)
+})
+
+test('landing pages: valid JSON-LD with breadcrumbs, scoped areaServed and no ratings', () => {
+  for (const { url, html } of landing()) {
+    const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]
+    const graph = JSON.parse(raw)['@graph']
+    expect(raw).not.toMatch(/aggregateRating|review/i)
+    const crumbs = graph.find(n => n['@type'] === 'BreadcrumbList')
+    expect(crumbs.itemListElement.length).toBe(url === '/locations/' || url === '/services/' ? 2 : 3)
+    const business = graph.find(n => n['@type'] === 'LocalBusiness')
+    const town = config.landing.towns.find(t => t.path === url)
+    if (town) expect(business.areaServed).toEqual([{ '@type': 'City', name: town.label }])
+    const service = config.landing.services.find(s => s.path === url)
+    if (service) {
+      const node = graph.find(n => n['@id'] === `https://trulawnsfl.com${url}#service`)
+      expect(node.provider).toEqual({ '@id': 'https://trulawnsfl.com/#business' })
+      expect(node.areaServed).toHaveLength(7)
+    }
+  }
+})
+
+test('redirects: no source is a real page, and every target is a real page (one hop)', () => {
+  const built = new Set(Object.keys(pages).concat(landing().map(p => p.url)))
+  for (const rule of config.redirects) {
+    const from = rule.from.endsWith('/') ? rule.from : rule.from + '/'
+    expect(built.has(from)).toBe(false)
+    expect(built.has(rule.to)).toBe(true)
   }
 })

@@ -1,5 +1,5 @@
 ---
-title: Lawn Mowing Service in Palm Bay, FL | Tru Lawns
+title: Lawn Mowing Service in Palm Bay, FL | TruLawns
 description: Reliable lawn care with sharp edging and clean landscape beds from a local Brevard County crew. Straightforward pricing, no contracts.
 service: residential
 bodyClass: residential
@@ -9,7 +9,7 @@ bodyClass: residential
     <div class="page-hero__text">
       <p class="crumbs"><a href="{{link "/"}}">Home</a> / For your home</p>
       <h1 id="page-heading">Lawn mowing service for Palm Bay homes</h1>
-      <p class="lede">Reliable lawn care, sharp edging, and clean landscape beds, delivered on schedule by a local Brevard County crew you can actually count on. Tru Lawns takes the guesswork out of yard care with straightforward pricing, automatic billing, and clear communication from start to finish, with no contracts ever.</p>
+      <p class="lede">Reliable lawn care, sharp edging, and clean landscape beds, delivered on schedule by a local Brevard County crew you can actually count on. TruLawns takes the guesswork out of yard care with straightforward pricing, automatic billing, and clear communication from start to finish, with no contracts ever.</p>
       <div class="actions">
         <a class="btn btn-gold btn-lg" href="{{link "/quote/"}}?property_type=Home">Get a free quote {{icon arrow}}</a>
         <a class="btn btn-outline-light btn-lg" href="tel:{{business.phone.e164}}">{{icon phone}} Call {{business.phone.display}}</a>
@@ -28,7 +28,7 @@ bodyClass: residential
       {{#each data.services.residential}}
       <li>
         {{icon this.icon class="icon service-list__icon"}}
-        <h3>{{this.name}}</h3>
+        <h3>{{#if this.href}}<a href="{{link this.href}}">{{this.name}}</a>{{else}}{{this.name}}{{/if}}</h3>
         <p>{{this.text}}</p>
       </li>
       {{/each}}

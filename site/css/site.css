@@ -1,5 +1,5 @@
 /*
-  Tru Lawns site styles. Colors and type come from DESIGN.md; change them in
+  TruLawns site styles. Colors and type come from DESIGN.md; change them in
   the :root block below, not in the rules.
   Mobile first: base rules are for phones, min-width queries add the rest.
   Breakpoints: 40em (640px) and 64em (1024px).
@@ -709,6 +709,35 @@ mark.placeholder {
 
 @media (min-width: 40em) { .site-footer__grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 64em) { .site-footer__grid { grid-template-columns: 1.3fr 1.1fr 0.9fr 1fr; gap: 3rem; } }
+
+/* ---- Town and service pages ------------------------------------------------ */
+
+.page-hero__inner--text { grid-template-columns: 1fr; max-width: 52rem; }
+.prose { max-width: 44rem; margin-inline: auto; }
+.prose h3 { margin-top: 1.5rem; }
+.prose ul { margin: 0 0 1em; padding-left: 1.25rem; }
+.prose li { margin-bottom: 0.4rem; }
+.split { display: grid; gap: 2rem; align-items: center; }
+.split__photo { margin: 0; border-radius: var(--radius-lg); overflow: hidden; }
+.split__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.faq { max-width: 44rem; margin-inline: auto; }
+.faq h3 { margin-top: 1.5rem; }
+.paper { background: var(--paper); }
+.chip-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.chip-links a {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--white);
+  font-weight: 600; text-decoration: none; color: var(--canopy);
+}
+.chip-links a:hover { border-color: var(--turf); background: var(--paper); color: var(--ink); }
+.area__links { margin-top: 2.5rem; text-align: center; }
+.area__links h3 { margin-bottom: 1rem; }
+.links-row { text-align: center; margin-top: 1.75rem; }
+.links-row p { margin-bottom: 0.75rem; font-weight: 600; }
+@media (min-width: 64em) {
+  .split { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  .doors__grid--three { grid-template-columns: repeat(3, 1fr); }
+}
 
 /* ---- Centred headings and short blocks ------------------------------------- */
 /* Headings, intros and calls to action are centred; long text, lists of

@@ -21,17 +21,17 @@
     <div>
       <h2 class="site-footer__heading">Services</h2>
       <ul class="site-footer__list">
-        <li><a href="{{link "/residential/"}}">Residential lawn care</a></li>
-        <li><a href="{{link "/commercial/"}}">Commercial lawn care</a></li>
-        <li><a href="{{link "/quote/"}}">Free quote</a></li>
-        <li><a href="{{link "/contact/"}}">Contact</a></li>
+        {{#each landing.services}}<li><a href="{{link this.path}}">{{this.short}}</a></li>{{/each}}
+        <li><a href="{{link "/residential/"}}">For homes</a></li>
+        <li><a href="{{link "/commercial/"}}">For businesses</a></li>
       </ul>
     </div>
 
     <div>
-      <h2 class="site-footer__heading">Service area</h2>
-      <p>{{#each business.areaServed}}{{#if @index}} · {{/if}}<span class="nowrap">{{this}}</span>{{/each}}</p>
-      {{#unless business.areaServedConfirmed}}<p>{{business.areaServedNote}}</p>{{/unless}}
+      <h2 class="site-footer__heading">Areas we serve</h2>
+      <ul class="site-footer__list">
+        {{#each landing.towns}}<li><a href="{{link this.path}}">{{this.name}}</a></li>{{/each}}
+      </ul>
     </div>
   </div>
   <div class="wrap site-footer__base">

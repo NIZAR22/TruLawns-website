@@ -1,0 +1,7 @@
+<!-- "Areas we serve": a link to each town page (site.config.js > landing.towns) -->
+<nav class="area__links" aria-labelledby="areas-links-heading">
+  <h3 id="areas-links-heading">Areas we serve</h3>
+  <ul class="chip-links">
+    {{#each landing.towns}}<li><a href="{{link this.path}}">{{this.name}}</a></li>{{/each}}
+  </ul>
+</nav>
