@@ -272,13 +272,16 @@ test('no licensing claims, owner name, founder or absolute promises on any page'
   }
 })
 
-test('footer: Facebook is in the brand column under Insured; the bottom row holds only the copyright and the credit', () => {
+test('footer: Facebook is in Get in touch after the email; not in the brand column or the bottom row', () => {
   for (const html of Object.values(pages)) {
     const footer = html.slice(html.indexOf('<footer'))
     const brand = footer.match(/<div class="site-footer__brand">[\s\S]*?<\/div>/)[0]
-    expect(brand.indexOf('Insured')).toBeGreaterThan(-1)
-    expect(brand.indexOf('on Facebook')).toBeGreaterThan(brand.indexOf('Insured'))
-    expect(brand).toMatch(/rel="noopener" target="_blank">[\s\S]*Tru Lawns on Facebook<span class="visually-hidden"> \(opens in a new tab\)/)
+    expect(brand).toContain('Insured')
+    expect(brand).not.toContain('Facebook')
+    const touch = footer.match(/<h2 class="site-footer__heading">Get in touch<\/h2>[\s\S]*?<\/ul>/)[0]
+    expect(touch.indexOf('Tru Lawns on Facebook')).toBeGreaterThan(touch.indexOf('mailto:info@trulawnsfl.com'))
+    expect(touch.indexOf('Tru Lawns on Facebook')).toBeLessThan(touch.indexOf('Palm Bay, FL'))
+    expect(touch).toMatch(/<li><a href="https:\/\/www\.facebook\.com[^"]*" rel="noopener" target="_blank">[\s\S]*Tru Lawns on Facebook<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/li>/)
     const base = footer.match(/<div class="wrap site-footer__base">[\s\S]*?<\/div>/)[0]
     expect(base).not.toContain('Facebook')
     expect(base.match(/<p[ >]/g)).toHaveLength(2)
