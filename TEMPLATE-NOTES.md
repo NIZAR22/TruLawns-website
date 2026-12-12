@@ -6,7 +6,7 @@ What can move into nizar-starter-site as-is, and what belongs to Tru Lawns.
 
 | File | What it does |
 |---|---|
-| `build/build.js` | Builds `site/` into `dist/`: pages from front matter, WebP images at several widths, hashed and minified JS, inlined CSS, sitemap, robots.txt, `_redirects` (with an nginx copy), `_headers`, CNAME and `.nojekyll`. Lists the placeholders still on the pages. Needs no keys. Supports `BASE_PATH` for sub-folder hosting. |
+| `build/build.js` | Builds `site/` into `dist/`: pages from front matter, WebP images at several widths, hashed and minified JS, inlined CSS, sitemap, robots.txt, `_redirects` (with an nginx copy), `_headers`, CNAME. Lists the placeholders still on the pages. Needs no keys. Supports `BASE_PATH` for sub-folder hosting. |
 | `build/render.js` | Template renderer: `{{value}}`, `{{{raw}}}`, `{{> partial}}`, `{{#each}}`, `{{#if}}`/`{{else}}`, `{{#unless}}` and helpers. |
 | `build/schema.js` | JSON-LD from the config: a schema.org type (default `LocalBusiness`), one `Service` per `business.services` entry, and a `WebPage`. Never outputs the street address unless `address.publish` is true. Drops placeholders and has no ratings. |
 | `build/placeholders.js` | Finds `[WHO: …]` placeholders and `TODO…` keys, and highlights placeholders on the page. |

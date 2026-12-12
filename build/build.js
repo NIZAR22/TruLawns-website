@@ -8,9 +8,9 @@
  *   node build/build.js --out <dir>       build somewhere else
  *
  * Environment:
- *   BASE_PATH   folder the site is served from, e.g. /my-repo/ for a GitHub
- *               Pages project site (default /). Canonical URLs always use
- *               site.url from the config.
+ *   BASE_PATH   folder the site is served from, e.g. /preview/ for a host that
+ *               serves it from a sub-folder (default /). Canonical URLs always
+ *               use site.url from the config.
  *
  * site/ layout:
  *   pages/      one .html per page; the folder path is the URL
@@ -492,8 +492,6 @@ async function build () {
   write(path.join(OUT, '_redirects'), redirects(config))
   write(path.join(OUT, '_headers'), headers())
   if (config.site.cname && !DEV) write(path.join(OUT, 'CNAME'), `${config.site.cname}\n`)
-  // GitHub Pages: serve files and folders as they are (no Jekyll processing)
-  write(path.join(OUT, '.nojekyll'), '')
 
   // Report
   const log = console.log // eslint-disable-line no-console
