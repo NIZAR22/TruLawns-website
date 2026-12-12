@@ -44,12 +44,12 @@
   <fieldset class="field" aria-describedby="q-type-error">
     <legend>Type of property</legend>
     <div class="choices">
-      <label class="choice"><input type="radio" name="property_type" value="HOA" required data-prefill> HOA / common areas</label>
+      <label class="choice"><input type="radio" name="property_type" value="Home" required data-prefill> Home</label>
+      <label class="choice"><input type="radio" name="property_type" value="HOA / common areas" data-prefill data-alias="HOA"> HOA / common areas</label>
       <label class="choice"><input type="radio" name="property_type" value="Apartment complex" data-prefill> Apartment complex</label>
-      <label class="choice"><input type="radio" name="property_type" value="Commercial" data-prefill> Retail or office</label>
-      <label class="choice"><input type="radio" name="property_type" value="Rental home(s)" data-prefill> Rental home(s)</label>
+      <label class="choice"><input type="radio" name="property_type" value="Retail or office" data-prefill data-alias="Commercial"> Retail or office</label>
+      <label class="choice"><input type="radio" name="property_type" value="Rental home(s)" data-prefill data-alias="Rental"> Rental home(s)</label>
       <label class="choice"><input type="radio" name="property_type" value="Other" data-prefill> Other</label>
-      <label class="choice"><input type="radio" name="property_type" value="Home" data-prefill> Home</label>
     </div>
     <p class="field__error" id="q-type-error" data-error-for="property_type" hidden></p>
   </fieldset>

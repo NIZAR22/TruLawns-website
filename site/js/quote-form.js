@@ -212,13 +212,15 @@
       status.setAttribute('role', isError ? 'alert' : 'status')
     }
 
-    // ?property_type=Commercial in the link preselects that choice
+    // ?property_type=Home in the link preselects that choice. A field's
+    // data-alias="Old1,Old2" also matches, so links using old values still work.
     try {
       const query = new URLSearchParams((options.location || win.location || {}).search || '')
       form.querySelectorAll('[data-prefill]').forEach(field => {
         const wanted = query.get(field.name)
         if (!wanted) return
-        if (field.type === 'radio' || field.type === 'checkbox') field.checked = field.value.toLowerCase() === wanted.toLowerCase()
+        const names = [field.value].concat((field.getAttribute('data-alias') || '').split(',')).map(n => n.trim().toLowerCase())
+        if (field.type === 'radio' || field.type === 'checkbox') field.checked = names.includes(wanted.toLowerCase())
         else field.value = wanted
       })
     } catch (e) { /* old browser: no prefill */ }

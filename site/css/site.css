@@ -696,9 +696,12 @@ mark.placeholder {
 .site-footer__base a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
 .site-footer__base .icon { width: 1.1em; height: 1.1em; }
 /* "Website by" credit: last line of the footer */
-.site-footer__credit { margin-top: 1.125rem; padding-bottom: 1.375rem; text-align: center; }
+/* The row above loses its bottom padding only when a credit follows; the credit then
+   sits about 10px under the Facebook text (its link box has spare room below the text) */
+.site-footer__base:has(+ .site-footer__credit) { padding-bottom: 0; }
+.site-footer__credit { margin-top: -0.5rem; padding-bottom: 1.375rem; text-align: center; }
 .site-footer__credit p { margin: 0; font-size: 0.8125rem; color: var(--on-dark-soft); }
-.site-footer__credit a { display: inline-block; padding-block: 0.4rem; margin-block: -0.4rem; color: var(--off-white); }
+.site-footer__credit a { position: relative; display: inline-block; padding-bottom: 0.4rem; margin-bottom: -0.4rem; color: var(--off-white); }
 .site-footer__credit a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 2px; }
 /* The fixed contact bar covers the bottom of the page on phones and tablets */
 @media (max-width: 63.999em) {
