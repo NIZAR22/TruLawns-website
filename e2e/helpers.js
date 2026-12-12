@@ -13,10 +13,10 @@ const METHODS = ['Call', 'Text', 'Email']
 const SERVICES = ['Lawn care and mowing', 'Hedge and shrub trimming', 'Tree and palm trimming', 'Mulch installation', 'Yard cleanups and leaf removal', 'Sod installation', 'Recurring commercial maintenance']
 
 // The Worker lets one visitor post 5 times a minute (every post counts, even
-// blocked ones), so space posts out. The time is kept in a file because
+// blocked ones), so space posts out a little. The time is kept in a file because
 // Playwright may restart its worker process after a failure.
 const STAMP = path.join(os.tmpdir(), 'trulawns-e2e-last-post.txt')
-const GAP_MS = 12500
+const GAP_MS = 1200
 async function throttle () {
   let last = 0
   try { last = Number(fs.readFileSync(STAMP, 'utf8')) || 0 } catch (e) { /* first post */ }

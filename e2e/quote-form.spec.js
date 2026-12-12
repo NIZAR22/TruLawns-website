@@ -62,7 +62,9 @@ test.describe('every property type x contact method (dry run)', () => {
         const body = await send(page)
         await expect(success(page)).toBeVisible()
         await expect(success(page)).toContainText('Thanks! We got your request')
+        expect(body.ok).toBe(true)
         expect(body.dryRun).toBe(true)
+        expect(body.delivered).toBe(true)
         const f = body.alert.fields
         expect(f.property_type).toBe(type)
         expect(f.preferred_contact).toBe(method)
@@ -93,7 +95,9 @@ test.describe('services and message', () => {
       await fillForm(page, { ...VALID, services })
       const body = await send(page)
       await expect(success(page)).toBeVisible()
+      expect(body.ok).toBe(true)
       expect(body.dryRun).toBe(true)
+      expect(body.delivered).toBe(true)
       expect((body.alert.fields.services || '')).toBe(services.join(', '))
     })
   }
@@ -105,7 +109,9 @@ test.describe('services and message', () => {
     await fillForm(page, { ...VALID, name: "Zoë O'Neil", message })
     const body = await send(page)
     await expect(success(page)).toBeVisible()
+    expect(body.ok).toBe(true)
     expect(body.dryRun).toBe(true)
+    expect(body.delivered).toBe(true)
     expect(body.alert.fields.message).toBe(message)
     expect(body.alert.fields.name).toBe("Zoë O'Neil")
     // The page itself never turns what was typed into markup
@@ -161,8 +167,12 @@ test.describe('spam traps: not delivered', () => {
     // A person can't see this field; a bot fills it
     await page.locator('form[data-quote-form] [name="website_url"]').evaluate(el => { el.value = 'http://spam.example' })
     const body = await send(page)
-    expect(body.dryRun, 'a honeypot post must not produce a dry-run alert').toBeUndefined()
-    expect(body.alert).toBeUndefined()
+    // The page shows "Thanks!" on purpose, so a bot learns nothing
+    await expect(success(page)).toBeVisible()
+    expect(body.ok).toBe(true)
+    expect(body.delivered).toBe(false)
+    expect(body.blocked).toBe('honeypot')
+    expect(body.alert, 'a blocked post must not produce an alert').toBeUndefined()
   })
 
   test('submitting faster than the minimum fill time: the page refuses to send', async ({ page }) => {
@@ -186,8 +196,10 @@ test.describe('spam traps: not delivered', () => {
       data: { client_id: 'tru-lawns', name: 'E2E Fast', phone: '3215550100', preferred_contact: 'Text', property_type: 'Home', address: '1 Test Way', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', started_at: String(Date.now()), elapsed_ms: '300', website_url: '' }
     })
     const body = await res.json()
-    expect(body.dryRun, 'a too-fast post must not produce a dry-run alert').toBeUndefined()
-    expect(body.alert).toBeUndefined()
+    expect(body.ok).toBe(true)
+    expect(body.delivered).toBe(false)
+    expect(body.blocked).toBe('too_fast')
+    expect(body.alert, 'a blocked post must not produce an alert').toBeUndefined()
     testInfo.annotations.push({ type: 'reply', description: JSON.stringify(body) })
     await api.dispose()
   })
@@ -201,7 +213,9 @@ test.describe('spam traps: not delivered', () => {
       data: { client_id: 'tru-lawns', name: 'E2E Control', phone: '3215550100', preferred_contact: 'Text', property_type: 'Home', address: '1 Test Way', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', started_at: String(Date.now() - 9000), elapsed_ms: '9000', website_url: '' }
     })
     const body = await res.json()
+    expect(body.ok).toBe(true)
     expect(body.dryRun).toBe(true)
+    expect(body.delivered).toBe(true)
     await api.dispose()
   })
 })

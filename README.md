@@ -90,4 +90,4 @@ E2E_URL=https://e2e-tests.trulawns-website.pages.dev npm run test:e2e
 
 - The preview must be built with Cloudflare's always-pass **test** Turnstile key. That happens when `E2E_TURNSTILE_TEST_KEY=1` is set for the build or Cloudflare builds the `e2e-tests` branch. The build refuses to use it for `main`, and the tests refuse to run if the page doesn't carry the test key.
 - Nothing is emailed: for preview origins the mbs-forms Worker answers `{dryRun: true, alert: {...}}` and the tests check that.
-- The Worker allows 5 posts a minute per visitor, so the suite spaces its posts about 12.5 seconds apart. A full run takes roughly 15 minutes.
+- The Worker limits posts per visitor, so the suite spaces its posts about 1.2 seconds apart (the Worker allows 60 dry-run posts a minute). A full run takes a few minutes.
