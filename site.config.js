@@ -142,7 +142,7 @@ module.exports = {
 
   // "Website by" line at the bottom of the footer. Delete it (or set it to null) to hide the line.
   // The link gets ?utm_source=<utmSource>&utm_medium=footer&utm_campaign=credit.
-  credit: { text: 'Designed and cared for by', name: 'Made By Sadegh', url: 'https://madebysadegh.work/', location: 'Palm Bay, FL', utmSource: 'trulawnsfl' },
+  credit: { text: 'Designed and cared for by', name: 'Made By Sadegh', url: 'https://madebysadegh.work/', utmSource: 'trulawnsfl' },
 
   nav: [
     { label: 'For your home', url: '/residential/' },

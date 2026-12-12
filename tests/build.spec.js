@@ -221,6 +221,7 @@ test('the footer credit links out with rel and UTM parameters, and renders nothi
     expect(url.origin + url.pathname).toBe('https://madebysadegh.work/')
     expect(Object.fromEntries(url.searchParams)).toEqual({ utm_source: 'trulawnsfl', utm_medium: 'footer', utm_campaign: 'credit' })
     expect(html).toContain('Designed and cared for by')
+    expect(html.match(/<div class="wrap site-footer__credit">[\s\S]*?<\/p>/)[0]).not.toContain('Palm Bay')
     expect(html).toMatch(/Made By Sadegh<span class="visually-hidden"> \(opens in a new tab\)<\/span>/)
   }
   const footer = fs.readFileSync(path.join(__dirname, '../site/partials/footer.html'), 'utf8')
