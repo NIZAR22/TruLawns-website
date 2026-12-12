@@ -26,27 +26,27 @@ const OLD_URLS = {
   '/malabar-fl/': '/locations/malabar-fl/',
   '/lockmar-fl/': '/locations/palm-bay-fl/',
   '/high-quality-lawn-care-melbourne-fl/': '/locations/melbourne-fl/',
-  '/how-to-choose-the-best-lawn-service-in-melbourne-fl-compared-10-things-you-should-know/': '/locations/melbourne-fl/',
+  '/how-to-choose-the-best-lawn-service-in-melbourne-fl-compared-10-things-you-should-know/': '/tips/choosing-a-lawn-service/',
   // Old service pages (lowercase "-fl" location pages)
   '/locations/lawn-care-fl/': '/services/lawn-care/',
   '/locations/hedge-trimming-fl/': '/services/hedge-trimming/',
   '/locations/sod-installation-fl/': '/services/sod-installation/',
   '/locations/flower-bed-mulching-fl/': '/services/mulch-installation/',
   // Old blog posts -> the closest service or audience page
-  '/sod-installation-in-palm-bay-everything-you-need-to-succeed/': '/services/sod-installation/',
+  '/sod-installation-in-palm-bay-everything-you-need-to-succeed/': '/tips/new-sod-guide/',
   '/when-to-mow-new-sod-first-mow-timing-and-tips/': '/services/sod-installation/',
-  '/native-plants-vs-traditional-landscaping-which-is-better-for-your-palm-bay-property/': '/residential/',
-  '/10-reasons-your-palm-bay-lawn-isnt-thriving-and-how-professional-mowing-service-fixes-it/': '/services/lawn-care/',
+  '/native-plants-vs-traditional-landscaping-which-is-better-for-your-palm-bay-property/': '/tips/native-vs-traditional-landscaping/',
+  '/10-reasons-your-palm-bay-lawn-isnt-thriving-and-how-professional-mowing-service-fixes-it/': '/tips/why-your-lawn-isnt-thriving/',
   '/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl/': '/services/lawn-care/',
-  '/when-should-you-start-fertilizing-your-florida-lawn/': '/services/lawn-care/',
-  '/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/': '/services/lawn-care/',
+  '/when-should-you-start-fertilizing-your-florida-lawn/': '/tips/when-to-fertilize-florida-lawn/',
+  '/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/': '/tips/florida-summer-lawn-care/',
   '/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl/': '/services/lawn-care/',
   '/palm-bay-lawn-service-expert-lawn-care-maintenance/': '/services/lawn-care/',
-  '/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm/': '/residential/',
+  '/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm/': '/tips/hurricane-season-yard-prep/',
   '/trulawns-professional-mulch-spreading-service/': '/services/mulch-installation/',
   '/yard-cleanup-service-near-me-in-brevard-county/': '/services/yard-cleanups/',
-  '/good-hedge-plants-for-florida-a-trulawns-guide/': '/services/hedge-trimming/',
-  '/searching-for-the-best-shrub-trimming-service-near-me/': '/services/hedge-trimming/',
+  '/good-hedge-plants-for-florida-a-trulawns-guide/': '/tips/florida-hedge-plants/',
+  '/searching-for-the-best-shrub-trimming-service-near-me/': '/tips/florida-hedge-plants/',
   '/professional-hedge-trimming-in-palm-bay-florida/': '/services/hedge-trimming/'
 }
 
@@ -162,6 +162,16 @@ module.exports = {
       { slug: 'bayside-lakes-fl', path: '/locations/bayside-lakes-fl/', name: 'Bayside Lakes', label: 'Bayside Lakes, Palm Bay, FL', short: 'Bayside Lakes (Palm Bay)' },
       { slug: 'indialantic-fl', path: '/locations/indialantic-fl/', name: 'Indialantic', label: 'Indialantic, FL' },
       { slug: 'melbourne-beach-fl', path: '/locations/melbourne-beach-fl/', name: 'Melbourne Beach', label: 'Melbourne Beach, FL' }
+    ],
+    tips: [
+      { slug: 'florida-hedge-plants', path: '/tips/florida-hedge-plants/', title: 'Best Hedge Plants for Florida Yards', summary: 'Hedge plants that suit Central and East Florida yards, and how to pick one.' },
+      { slug: 'when-to-fertilize-florida-lawn', path: '/tips/when-to-fertilize-florida-lawn/', title: 'When to Fertilize Your Lawn in Brevard County', summary: 'Brevard County fertilizer rules, the summer ban and how to find out what your lawn needs.' },
+      { slug: 'hurricane-season-yard-prep', path: '/tips/hurricane-season-yard-prep/', title: 'Hurricane Season Yard Prep: 7 Steps', summary: 'Seven simple steps to get your yard ready before the next storm.' },
+      { slug: 'florida-summer-lawn-care', path: '/tips/florida-summer-lawn-care/', title: 'Keeping Your Lawn Green in a Florida Summer', summary: 'How to keep grass healthy through heat, rain and the summer fertilizer ban.' },
+      { slug: 'native-vs-traditional-landscaping', path: '/tips/native-vs-traditional-landscaping/', title: 'Native vs. Traditional Landscaping in Palm Bay', summary: 'How native plantings and traditional lawns compare, and when a mix makes sense.' },
+      { slug: 'new-sod-guide', path: '/tips/new-sod-guide/', title: 'New Sod in Palm Bay: How to Help It Take Root', summary: 'What to do in the first weeks so new sod roots well.' },
+      { slug: 'why-your-lawn-isnt-thriving', path: '/tips/why-your-lawn-isnt-thriving/', title: "Why Your Palm Bay Lawn Isn't Thriving", summary: 'Common reasons a lawn struggles, and how to tell which one is yours.' },
+      { slug: 'choosing-a-lawn-service', path: '/tips/choosing-a-lawn-service/', title: 'How to Choose a Lawn Service in Melbourne, FL', summary: 'Questions to ask before you hire a lawn service.' }
     ],
     services: [
       { slug: 'lawn-care', path: '/services/lawn-care/', name: 'Lawn care and mowing', short: 'Lawn care', icon: 'mower', serviceType: 'Lawn mowing and care' },

@@ -732,6 +732,11 @@ mark.placeholder {
 .chip-links a:hover { border-color: var(--turf); background: var(--paper); color: var(--ink); }
 .area__links { margin-top: 2.5rem; text-align: center; }
 .area__links h3 { margin-bottom: 1rem; }
+.tip-updated { margin: 0; font-size: 1rem; }
+.tip-photo { margin: 1.5rem 0; }
+.door__more { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--turf); }
+.door__more .icon { width: 1em; height: 1em; }
+.doors__grid .door__text { flex: 1; }
 .links-row { text-align: center; margin-top: 1.75rem; }
 .links-row p { margin-bottom: 0.75rem; font-weight: 600; }
 @media (min-width: 64em) {
