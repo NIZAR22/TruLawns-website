@@ -242,6 +242,28 @@ describe('best way to reach you', () => {
   })
 })
 
+test('property type options are in the agreed order, with the new ones', () => {
+  const { form } = setup()
+  const labels = [...form.querySelectorAll('[name="property_type"]')].map(i => [i.value, i.parentElement.textContent.trim()])
+  expect(labels).toEqual([
+    ['HOA', 'HOA / common areas'],
+    ['Apartment complex', 'Apartment complex'],
+    ['Commercial', 'Retail or office'],
+    ['Rental home(s)', 'Rental home(s)'],
+    ['Other', 'Other'],
+    ['Home', 'Home']
+  ])
+})
+
+test('Apartment complex and Rental home(s) reach the Worker as property_type', async () => {
+  for (const type of ['Apartment complex', 'Rental home(s)']) {
+    const { form } = setup()
+    fill(form, { ...valid, property_type: type })
+    await submit(form)
+    expect(sent().property_type).toBe(type)
+  }
+})
+
 test('?property_type=Commercial in the link preselects it', () => {
   const { form } = setup({ search: '?property_type=Commercial' })
   expect(form.querySelector('[name="property_type"]:checked').value).toBe('Commercial')
