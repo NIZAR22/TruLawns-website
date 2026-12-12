@@ -10,12 +10,12 @@ web
 
 Two audiences, both in Palm Bay and nearby Brevard County, FL:
 
-- **Homeowners.** They want the lawn handled without having to think about it. They're looking for someone who shows up, does it right and is easy to reach. Their job on the site: decide whether Tru Lawns is trustworthy, then get a quote quickly, often on a phone, often by calling or texting instead of filling in a form.
-- **Commercial property and facility managers.** They look after HOA common areas, retail and office lots, and rental properties. They want reliability, a consistent recurring schedule, proof of insurance and professionalism, and one point of contact who answers. Their job on the site: confirm Tru Lawns can handle their property on a regular schedule, then start a conversation or request a quote.
+- **Homeowners.** They want the lawn handled without having to think about it. They're looking for someone who shows up, does it right and is easy to reach. Their job on the site: decide whether TruLawns is trustworthy, then get a quote quickly, often on a phone, often by calling or texting instead of filling in a form.
+- **Commercial property and facility managers.** They look after HOA common areas, retail and office lots, and rental properties. They want reliability, a consistent recurring schedule, proof of insurance and professionalism, and one point of contact who answers. Their job on the site: confirm TruLawns can handle their property on a regular schedule, then start a conversation or request a quote.
 
 ## Product Purpose
 
-The website of Tru Lawns, a hands-on lawn-care business owned and run by Tim Jackson in Palm Bay, FL. It started as a demo/proposal site; Tim has signed on and it is now the production site for trulawnsfl.com.
+The website of TruLawns, a hands-on lawn-care business owned and run by Tim Jackson in Palm Bay, FL. It started as a demo/proposal site; Tim has signed on and it is now the production site for trulawnsfl.com.
 
 Success means it ranks at the top of Google for local residential searches ("lawn care Palm Bay FL", "lawn mowing service Palm Bay") and commercial searches ("commercial lawn care Palm Bay", "commercial landscaping maintenance Brevard County"), and turns visitors into calls, texts, emails and quote requests.
 
@@ -33,7 +33,7 @@ A local team that sells communication, consistency and on-site management. The c
 
 ## Capabilities and Constraints
 
-- Business name: **Tru Lawns** (the logo reads "Tru Lawns Turf and Landscape"). Domain: **trulawnsfl.com**.
+- Business name: **TruLawns** (the logo reads "TruLawns Turf and Landscape"). Domain: **trulawnsfl.com**.
 - Phone **(321) 549-7011** and email **info@trulawnsfl.com** are confirmed. The phone number must be written identically everywhere and match the Google Business Profile.
 - **Service-area business:** show "Palm Bay, FL" only. The street address is Tim's home: no street address and no map on the site or in structured data.
 - Services listed today: lawn care (mowing, edging, trimming, blowing), mulch installation, hedge trimming, yard cleanups, tree trimming (small trees and palms), sod installation.
@@ -56,7 +56,7 @@ A local team that sells communication, consistency and on-site management. The c
 ## Evidence on Hand
 
 - **Insured:** confirmed; state "Insured" only. The business is licensed but the client does not want licensing marketed.
-- **Reviews:** 7 five-star customer reviews copied word for word from Tru Lawns' previous website (`src/config/reviews.js`). Show them as written. Do not add an aggregateRating or a review count to structured data.
+- **Reviews:** 7 five-star customer reviews copied word for word from TruLawns' previous website (`src/config/reviews.js`). Show them as written. Do not add an aggregateRating or a review count to structured data.
 - **Photos:** a crew photo (three crew members in red shirts on a lawn with an Oak Grove HOA Yard of the Month sign, `src/assets/services.jpg`), a front-lawn photo (`src/assets/hero.jpg`), a logo banner (`src/assets/hero-banner.jpg`), logos (`src/assets/logo*.png|jpg`).
 - **Absent, never to be invented:** number of customers, awards or certifications, named commercial clients, pricing, response-time guarantees. Use `[TIM: ...]` placeholders.
 

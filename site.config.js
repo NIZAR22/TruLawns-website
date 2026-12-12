@@ -12,36 +12,42 @@
 // Old-site path -> new page. Each one is redirected with and without the
 // trailing slash (see "redirects" below).
 const OLD_URLS = {
+  // Pages that now exist (/services/..., /locations/...) are NOT listed here:
+  // a redirect would beat the real page on Cloudflare Pages.
   '/about-us/': '/',
-  '/services/': '/residential/',
-  '/services/lawn-care/': '/residential/',
-  '/services/mulch-installation/': '/residential/',
-  '/services/hedge-trimming/': '/residential/',
-  '/services/yard-cleanups/': '/residential/',
   '/gallery/': '/',
-  '/locations/': '/',
-  '/locations/palm-bay-fl/': '/',
-  '/west-melbourne-fl/': '/',
-  '/locations/melbourne-fl/': '/',
-  '/locations/bayside-lakes-fl/': '/',
-  '/malabar-fl/': '/',
-  '/lockmar-fl/': '/',
   '/blog/': '/',
-  '/category/lawn-care/': '/',
   '/author/admin2023/': '/',
   '/contact-us/': '/contact/',
-  '/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl/': '/residential/',
-  '/when-should-you-start-fertilizing-your-florida-lawn/': '/residential/',
-  '/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/': '/residential/',
+  '/category/uncategorized/': '/',
+  '/category/lawn-care/': '/services/lawn-care/',
+  // Old town pages -> the new town pages
+  '/west-melbourne-fl/': '/locations/west-melbourne-fl/',
+  '/malabar-fl/': '/locations/malabar-fl/',
+  '/lockmar-fl/': '/locations/palm-bay-fl/',
+  '/high-quality-lawn-care-melbourne-fl/': '/locations/melbourne-fl/',
+  '/how-to-choose-the-best-lawn-service-in-melbourne-fl-compared-10-things-you-should-know/': '/locations/melbourne-fl/',
+  // Old service pages (lowercase "-fl" location pages)
+  '/locations/lawn-care-fl/': '/services/lawn-care/',
+  '/locations/hedge-trimming-fl/': '/services/hedge-trimming/',
+  '/locations/sod-installation-fl/': '/services/sod-installation/',
+  '/locations/flower-bed-mulching-fl/': '/services/mulch-installation/',
+  // Old blog posts -> the closest service or audience page
+  '/sod-installation-in-palm-bay-everything-you-need-to-succeed/': '/services/sod-installation/',
+  '/when-to-mow-new-sod-first-mow-timing-and-tips/': '/services/sod-installation/',
+  '/native-plants-vs-traditional-landscaping-which-is-better-for-your-palm-bay-property/': '/residential/',
+  '/10-reasons-your-palm-bay-lawn-isnt-thriving-and-how-professional-mowing-service-fixes-it/': '/services/lawn-care/',
+  '/finding-residential-lawn-maintenance-near-me-in-brevard-county-fl/': '/services/lawn-care/',
+  '/when-should-you-start-fertilizing-your-florida-lawn/': '/services/lawn-care/',
+  '/florida-summer-lawn-care-how-to-keep-your-grass-green-when-its-95-degrees/': '/services/lawn-care/',
+  '/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl/': '/services/lawn-care/',
+  '/palm-bay-lawn-service-expert-lawn-care-maintenance/': '/services/lawn-care/',
   '/hurricane-season-lawn-prep-7-steps-to-protect-your-yard-before-the-storm/': '/residential/',
-  '/trulawns-professional-mulch-spreading-service/': '/residential/',
-  '/yard-cleanup-service-near-me-in-brevard-county/': '/residential/',
-  '/good-hedge-plants-for-florida-a-trulawns-guide/': '/residential/',
-  '/searching-for-the-best-shrub-trimming-service-near-me/': '/residential/',
-  '/find-dependable-grass-cutting-services-near-me-in-palm-bay-fl/': '/residential/',
-  '/when-to-mow-new-sod-first-mow-timing-and-tips/': '/residential/',
-  '/palm-bay-lawn-service-expert-lawn-care-maintenance/': '/',
-  '/professional-hedge-trimming-in-palm-bay-florida/': '/residential/'
+  '/trulawns-professional-mulch-spreading-service/': '/services/mulch-installation/',
+  '/yard-cleanup-service-near-me-in-brevard-county/': '/services/yard-cleanups/',
+  '/good-hedge-plants-for-florida-a-trulawns-guide/': '/services/hedge-trimming/',
+  '/searching-for-the-best-shrub-trimming-service-near-me/': '/services/hedge-trimming/',
+  '/professional-hedge-trimming-in-palm-bay-florida/': '/services/hedge-trimming/'
 }
 
 module.exports = {
@@ -57,11 +63,11 @@ module.exports = {
     logoImage: 'logo',
     // Link-preview image in site/static (1200x630)
     ogImage: 'og-image.png',
-    ogImageAlt: 'Tru Lawns Turf and Landscape: Lawn Care in Palm Bay, FL'
+    ogImageAlt: 'TruLawns Turf and Landscape: Lawn Care in Palm Bay, FL'
   },
 
   business: {
-    name: 'Tru Lawns',
+    name: 'TruLawns',
     // schema.org type. LandscapingBusiness is NOT a schema.org type
     // (schema.org/LandscapingBusiness is a 404), so this is LocalBusiness.
     schemaType: 'LocalBusiness',
@@ -144,9 +150,33 @@ module.exports = {
   // The link gets ?utm_source=<utmSource>&utm_medium=footer&utm_campaign=credit.
   credit: { text: 'Designed and cared for by', name: 'Made By Sadegh', url: 'https://madebysadegh.work/', utmSource: 'trulawnsfl' },
 
+  // Landing pages: one page per town and per service (site/pages/locations,
+  // site/pages/services). The hubs, footer, "Areas we serve" rows and the
+  // schema all read these two lists.
+  landing: {
+    towns: [
+      { slug: 'palm-bay-fl', path: '/locations/palm-bay-fl/', name: 'Palm Bay', label: 'Palm Bay, FL' },
+      { slug: 'melbourne-fl', path: '/locations/melbourne-fl/', name: 'Melbourne', label: 'Melbourne, FL' },
+      { slug: 'west-melbourne-fl', path: '/locations/west-melbourne-fl/', name: 'West Melbourne', label: 'West Melbourne, FL' },
+      { slug: 'malabar-fl', path: '/locations/malabar-fl/', name: 'Malabar', label: 'Malabar, FL' },
+      { slug: 'bayside-lakes-fl', path: '/locations/bayside-lakes-fl/', name: 'Bayside Lakes', label: 'Bayside Lakes, Palm Bay, FL', short: 'Bayside Lakes (Palm Bay)' },
+      { slug: 'indialantic-fl', path: '/locations/indialantic-fl/', name: 'Indialantic', label: 'Indialantic, FL' },
+      { slug: 'melbourne-beach-fl', path: '/locations/melbourne-beach-fl/', name: 'Melbourne Beach', label: 'Melbourne Beach, FL' }
+    ],
+    services: [
+      { slug: 'lawn-care', path: '/services/lawn-care/', name: 'Lawn care and mowing', short: 'Lawn care', icon: 'mower', serviceType: 'Lawn mowing and care' },
+      { slug: 'hedge-trimming', path: '/services/hedge-trimming/', name: 'Hedge and shrub trimming', short: 'Hedge trimming', icon: 'shears', serviceType: 'Hedge and shrub trimming' },
+      { slug: 'tree-palm-trimming', path: '/services/tree-palm-trimming/', name: 'Tree and palm trimming', short: 'Tree and palm trimming', icon: 'palm', serviceType: 'Tree and palm trimming' },
+      { slug: 'mulch-installation', path: '/services/mulch-installation/', name: 'Mulch installation', short: 'Mulch installation', icon: 'beds', serviceType: 'Mulch installation' },
+      { slug: 'sod-installation', path: '/services/sod-installation/', name: 'Sod installation', short: 'Sod installation', icon: 'sod', serviceType: 'Sod installation' },
+      { slug: 'yard-cleanups', path: '/services/yard-cleanups/', name: 'Yard cleanups and leaf removal', short: 'Yard cleanups', icon: 'leaf', serviceType: 'Yard cleanup and leaf removal' }
+    ]
+  },
+
   nav: [
     { label: 'For your home', url: '/residential/' },
     { label: 'For businesses', url: '/commercial/' },
+    { label: 'Services', url: '/services/' },
     { label: 'Contact', url: '/contact/' }
   ],
 
@@ -178,7 +208,7 @@ module.exports = {
     // copy of photos wider than 1200 (the home banner, 1376px).
     imageWidths: [480, 800, 1200, 1600],
     // Images in site/img that also get a JPG copy for browsers without WebP
-    jpgFallback: ['hero-banner', 'residential', 'commercial'],
+    jpgFallback: ['hero-banner', 'residential', 'commercial', 'commercial_property'],
     // Put the CSS inside each page: fastest first paint for a small site
     inlineCss: true
   }

@@ -1,0 +1,4 @@
+<!-- Links to every service page (site.config.js > landing.services) -->
+<ul class="chip-links">
+  {{#each landing.services}}<li><a href="{{link this.path}}">{{this.short}}</a></li>{{/each}}
+</ul>

@@ -1,5 +1,5 @@
 /**
- * Customer reviews, copied word for word from the testimonials on Tru Lawns'
+ * Customer reviews, copied word for word from the testimonials on TruLawns'
  * previous website (typos included: they're the customers' words). First name
  * and last initial only. "audience" decides which page shows them.
  * Don't add a review unless you have its full, real text. These are not

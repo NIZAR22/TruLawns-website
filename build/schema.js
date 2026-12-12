@@ -38,6 +38,28 @@ function clean (value) {
   return value
 }
 
+const HUBS = { locations: 'Locations', services: 'Services' }
+
+/**
+ * BreadcrumbList for /locations/... and /services/... pages: Home > hub > page
+ * (a hub itself is Home > hub). Other pages get none.
+ * @param {Object} config - Site config
+ * @param {Object} page - Page front matter (path, crumb)
+ * @returns {Object|undefined} The BreadcrumbList node
+ */
+function breadcrumbs (config, page) {
+  const parts = (page.path || '').split('/').filter(Boolean)
+  if (!parts.length || !HUBS[parts[0]]) return undefined
+  const { url } = config.site
+  const trail = [{ name: 'Home', url: `${url}/` }, { name: HUBS[parts[0]], url: `${url}/${parts[0]}/` }]
+  if (parts.length > 1) trail.push({ name: page.crumb || page.title, url: `${url}${page.path}` })
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}${page.path}#breadcrumbs`,
+    itemListElement: trail.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: item.url }))
+  }
+}
+
 /**
  * Builds the JSON-LD graph for one page
  * @param {Object} config - Site config (site.config.js)
@@ -108,7 +130,32 @@ function buildSchema (config, page, assets) {
       : undefined
   }
 
+  // Town pages (page.town = "Melbourne, FL"): the same business block, with
+  // the service area narrowed to that town
+  if (page.town) organization.areaServed = [{ '@type': 'City', name: page.town }]
+
   const graph = [organization, ...services]
+
+  // Service pages (page.serviceType): one Service entry, offered by the
+  // business across every landing-page town
+  const landingTowns = ((config.landing && config.landing.towns) || []).map(town => ({ '@type': 'City', name: town.label }))
+  if (page.path && page.serviceType) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${site.url}${page.path}#service`,
+      name: page.serviceName || page.serviceType,
+      serviceType: page.serviceType,
+      description: page.description,
+      url: `${site.url}${page.path}`,
+      provider: { '@id': businessId },
+      areaServed: landingTowns
+    })
+  }
+
+  // Breadcrumbs on every page below a hub (/locations/..., /services/...)
+  const crumbs = breadcrumbs(config, page)
+  if (crumbs) graph.push(crumbs)
+
   if (page.path) {
     graph.push({
       '@type': 'WebPage',
@@ -116,7 +163,7 @@ function buildSchema (config, page, assets) {
       url: `${site.url}${page.path}`,
       name: page.title,
       description: page.description,
-      about: { '@id': page.service ? `${site.url}${page.path}#service` : businessId },
+      about: { '@id': page.service || page.serviceType ? `${site.url}${page.path}#service` : businessId },
       isPartOf: { '@type': 'WebSite', '@id': `${home}#website`, url: home, name: business.name }
     })
   }

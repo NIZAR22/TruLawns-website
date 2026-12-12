@@ -1,5 +1,5 @@
 ---
-name: Tru Lawns
+name: TruLawns
 description: Lawn care for homes and properties in Palm Bay and Brevard County, FL
 colors:
   canopy: "#0F4A30"
@@ -120,7 +120,7 @@ components:
     height: "4rem"
 ---
 
-# Design System: Tru Lawns
+# Design System: TruLawns
 
 <!-- Recorded from the production-refresh static site (site/css/site.css) on 2026-11-29. -->
 
@@ -230,7 +230,7 @@ Canopy, 2px Gold top edge, three equal buttons (icon in Gold over a bold label),
 ### Do:
 - **Do** take every color from the tokens above.
 - **Do** keep body text at 18px+ and every tap target at 44px+.
-- **Do** use real Tru Lawns photos only, with alt text that describes what's in them.
+- **Do** use real TruLawns photos only, with alt text that describes what's in them.
 - **Do** keep the phone number in one form everywhere: (321) 549-7011.
 
 ### Don't:

@@ -1,6 +1,6 @@
-# Tru Lawns website
+# TruLawns website
 
-The website for Tru Lawns, Tim Jackson's lawn-care business in Palm Bay, FL: [trulawnsfl.com](https://trulawnsfl.com).
+The website for TruLawns, Tim Jackson's lawn-care business in Palm Bay, FL: [trulawnsfl.com](https://trulawnsfl.com).
 
 Plain static HTML built by a small Node script. No framework runs in the browser; only the quote page loads JavaScript (two small files plus Cloudflare Turnstile).
 
@@ -8,7 +8,7 @@ Plain static HTML built by a small Node script. No framework runs in the browser
 
 | URL | Page |
 |---|---|
-| `/` | Home: who Tru Lawns is, the two paths (homes / businesses), reviews, service area |
+| `/` | Home: who TruLawns is, the two paths (homes / businesses), reviews, service area |
 | `/residential/` | Lawn care for homes |
 | `/commercial/` | Lawn care for HOAs, businesses and rental properties |
 | `/quote/` | Free quote form |
