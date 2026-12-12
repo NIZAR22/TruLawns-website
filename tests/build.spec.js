@@ -52,7 +52,7 @@ test('structured data is a LocalBusiness with both services and no street addres
     expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', email: 'info@trulawnsfl.com', url: `${config.site.url}/` })
     expect(business.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Palm Bay', addressRegion: 'FL', addressCountry: 'US' })
     expect(business.areaServed.map(a => a.name)).toEqual(
-      ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'].map(t => `${t}, FL`))
+      ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar', 'Indialantic', 'Melbourne Beach'].map(t => `${t}, FL`))
     expect(business.openingHoursSpecification).toEqual([{
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
@@ -102,7 +102,11 @@ test('every page links to both service pages and the quote form', () => {
 })
 
 test('images are WebP with width, height and alt text', () => {
-  for (const html of Object.values(pages)) {
+  for (const page of Object.values(pages)) {
+    // A <picture> serves WebP from its <source>; its <img> is the JPG fallback
+    const pictures = page.match(/<picture>[\s\S]*?<\/picture>/g) || []
+    for (const picture of pictures) expect(picture).toMatch(/<source type="image\/webp"/)
+    const html = page.replace(/<picture>[\s\S]*?<\/picture>/g, '')
     for (const img of html.match(/<img\b[^>]*>/g) || []) {
       expect(img).toMatch(/src="[^"]+\.webp"/)
       expect(img).toMatch(/width="\d+" height="\d+"/)
@@ -126,7 +130,8 @@ test('confirmed facts show on the pages; contracts are never mentioned', () => {
   }
   expect(text(pages['/commercial/'])).toContain('Schedules set around your property')
   for (const html of Object.values(pages)) {
-    expect(text(html)).not.toMatch(/contract|agreement|\d+ years/i)
+    // Tim's residential copy says "no contracts ever"; no other contract wording is allowed
+    expect(text(html).replace(/no contracts( ever)?/gi, '')).not.toMatch(/contract|agreement|\d+ years/i)
     expect(text(html)).not.toMatch(/confirm towns|business hours|years in business|mowing schedule|visit frequency|contract terms/)
   }
 })
@@ -207,10 +212,79 @@ test('no [TIM: ...] placeholder is left on any page', () => {
   }
 })
 
+test('the footer credit links out with rel and UTM parameters, and renders nothing without config', () => {
+  for (const html of Object.values(pages)) {
+    const link = html.match(/<a href="([^"]*)" rel="([^"]*)" target="_blank">Made By Sadegh/)
+    expect(link).not.toBeNull()
+    expect(link[2]).toBe('noopener nofollow')
+    const url = new URL(link[1].replace(/&amp;/g, '&'))
+    expect(url.origin + url.pathname).toBe('https://madebysadegh.work/')
+    expect(Object.fromEntries(url.searchParams)).toEqual({ utm_source: 'trulawnsfl', utm_medium: 'footer', utm_campaign: 'credit' })
+    expect(html).toContain('Designed and cared for by')
+    expect(html.match(/<p class="site-footer__credit">[\s\S]*?<\/p>/)[0]).not.toContain('Palm Bay')
+    expect(html).toMatch(/Made By Sadegh<span class="visually-hidden"> \(opens in a new tab\)<\/span>/)
+  }
+  const footer = fs.readFileSync(path.join(__dirname, '../site/partials/footer.html'), 'utf8')
+  const base = { business: { areaServed: [], address: {}, phone: {}, profiles: {} }, data: {}, page: { path: '/' } }
+  const helpers = { year: () => '2026', link: ([u]) => u, icon: () => '', utmUrl: ([u]) => u }
+  const partials = { hours: '' }
+  expect(render(footer, { ...base, credit: null }, { partials, helpers })).not.toContain('site-footer__credit')
+  expect(render(footer, base, { partials, helpers })).not.toContain('site-footer__credit')
+})
+
 test('the email on every page is info@trulawnsfl.com (header, footer, contact bar)', () => {
   for (const [url, html] of Object.entries(pages)) {
     expect([url, html.includes('href="mailto:info@trulawnsfl.com"')]).toEqual([url, true])
     expect([url, /gmail\.com/i.test(html)]).toEqual([url, false])
   }
   expect(text(pages['/contact/'])).toContain('info@trulawnsfl.com')
+})
+
+test('home hero: banner, headline, trust line, Free Estimate as the one button, badges', () => {
+  const html = pages['/']
+  const picture = html.match(/<picture>[\s\S]*?<\/picture>/)[0]
+  // WebP in every size, a JPG for old browsers; loads first and never shifts
+  expect(picture).toMatch(/<source type="image\/webp" srcset="[^"]*hero-banner-480\.webp 480w[^"]*hero-banner-1376\.webp 1376w"/)
+  expect(picture).toContain('src="/img/hero-banner.jpg"')
+  expect(picture).toContain('width="1376" height="692"')
+  expect(picture).toContain('fetchpriority="high"')
+  expect(picture).not.toContain('loading="lazy"')
+  expect(fs.existsSync(path.join(out, 'img/hero-banner.jpg'))).toBe(true)
+
+  const words = text(html).replace(/\s+/g, ' ')
+  expect(words).toContain('Expert Lawn Care in Palm Bay, FL')
+  expect(words).toContain('Clear communication · Consistent crews · Managed on site')
+  expect(words).toContain('Insured · Homes, Businesses &amp; HOAs · Free Estimates')
+  expect(html).toMatch(/<a class="btn btn-gold btn-xl hero__cta" href="\/quote\/">[\s\S]*?Free Estimate<\/a>/)
+  // Calling stays in the header and the phone action bar, not in the hero
+  const actions = html.match(/<div class="hero__actions">[\s\S]*?<\/div>/)[0]
+  expect(actions.match(/<a /g)).toHaveLength(1)
+  expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
+  // The crew / Yard of the Month photo is gone
+  expect(html).not.toContain('crew-hoa-yard')
+})
+
+// The whole page source: text, meta descriptions, alt text and structured data
+test('no licensing claims, owner name, founder or absolute promises on any page', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    const found = html.match(/licens|\bTim\b|Jackson|\bowner|founder|same crew|every job|guarantee/gi)
+    expect([url, found]).toEqual([url, null])
+  }
+})
+
+test('footer: Facebook is in Get in touch after the email; not in the brand column or the bottom row', () => {
+  for (const html of Object.values(pages)) {
+    const footer = html.slice(html.indexOf('<footer'))
+    const brand = footer.match(/<div class="site-footer__brand">[\s\S]*?<\/div>/)[0]
+    expect(brand).toContain('Insured')
+    expect(brand).not.toContain('Facebook')
+    const touch = footer.match(/<h2 class="site-footer__heading">Get in touch<\/h2>[\s\S]*?<\/ul>/)[0]
+    expect(touch.indexOf('Tru Lawns on Facebook')).toBeGreaterThan(touch.indexOf('mailto:info@trulawnsfl.com'))
+    expect(touch.indexOf('Tru Lawns on Facebook')).toBeLessThan(touch.indexOf('Palm Bay, FL'))
+    expect(touch).toMatch(/<li><a href="https:\/\/www\.facebook\.com[^"]*" rel="noopener" target="_blank">[\s\S]*Tru Lawns on Facebook<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/li>/)
+    const base = footer.match(/<div class="wrap site-footer__base">[\s\S]*?<\/div>/)[0]
+    expect(base).not.toContain('Facebook')
+    expect(base.match(/<p[ >]/g)).toHaveLength(2)
+    expect(base.indexOf('© ')).toBeLessThan(base.indexOf('Designed and cared for by'))
+  }
 })

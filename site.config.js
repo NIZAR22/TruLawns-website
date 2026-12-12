@@ -56,12 +56,12 @@ module.exports = {
     // Image in site/img used as the logo in search-engine data
     logoImage: 'logo',
     // Link-preview image in site/static (1200x630)
-    ogImage: 'og-image.png'
+    ogImage: 'og-image.png',
+    ogImageAlt: 'Tru Lawns Turf and Landscape: Lawn Care in Palm Bay, FL'
   },
 
   business: {
     name: 'Tru Lawns',
-    owner: 'Tim Jackson',
     // schema.org type. LandscapingBusiness is NOT a schema.org type
     // (schema.org/LandscapingBusiness is a 404), so this is LocalBusiness.
     schemaType: 'LocalBusiness',
@@ -91,7 +91,7 @@ module.exports = {
 
     // Towns served, in the order shown (confirmed by Tim). If
     // areaServedConfirmed is false, areaServedNote shows next to the list.
-    areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'],
+    areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar', 'Indialantic', 'Melbourne Beach'],
     areaServedConfirmed: true,
     // e.g. '[CLIENT: confirm towns]'; empty here because the list is confirmed
     areaServedNote: '',
@@ -111,7 +111,8 @@ module.exports = {
     },
     // Shown as "since 2018" (never a number of years, which goes out of date)
     foundedYear: 2018,
-    licensedInsured: true,
+    // Shown as "Insured". Licensing is deliberately not advertised.
+    insured: true,
 
     // Profiles that are the same business (schema.org sameAs). Placeholders
     // are left out of the schema automatically.
@@ -138,6 +139,10 @@ module.exports = {
       }
     ]
   },
+
+  // "Website by" line at the bottom of the footer. Delete it (or set it to null) to hide the line.
+  // The link gets ?utm_source=<utmSource>&utm_medium=footer&utm_campaign=credit.
+  credit: { text: 'Designed and cared for by', name: 'Made By Sadegh', url: 'https://madebysadegh.work/', utmSource: 'trulawnsfl' },
 
   nav: [
     { label: 'For your home', url: '/residential/' },
@@ -168,8 +173,12 @@ module.exports = {
   ]),
 
   build: {
-    // Widths each photo is made at (WebP); the browser picks the right one
-    imageWidths: [480, 800, 1200],
+    // Widths each photo is made at (WebP); the browser picks the right one.
+    // A photo is never made wider than it is, so 1600 only adds a full-size
+    // copy of photos wider than 1200 (the home banner, 1376px).
+    imageWidths: [480, 800, 1200, 1600],
+    // Images in site/img that also get a JPG copy for browsers without WebP
+    jpgFallback: ['hero-banner', 'residential', 'commercial'],
     // Put the CSS inside each page: fastest first paint for a small site
     inlineCss: true
   }

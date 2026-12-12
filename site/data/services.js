@@ -41,7 +41,7 @@ module.exports = {
     {
       name: 'HOA common areas',
       icon: 'community',
-      text: 'Common-area lawns, entrances and shared green space, kept to the same standard every visit.'
+      text: 'Common-area lawns, entrances and shared green space, kept to a consistent standard.'
     },
     {
       name: 'Retail and office properties',

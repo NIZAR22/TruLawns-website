@@ -242,9 +242,51 @@ describe('best way to reach you', () => {
   })
 })
 
-test('?property_type=Commercial in the link preselects it', () => {
-  const { form } = setup({ search: '?property_type=Commercial' })
-  expect(form.querySelector('[name="property_type"]:checked').value).toBe('Commercial')
+test('property type options are in the agreed order, with the new ones', () => {
+  const { form } = setup()
+  const labels = [...form.querySelectorAll('[name="property_type"]')].map(i => [i.value, i.parentElement.textContent.trim()])
+  expect(labels).toEqual([
+    ['Home', 'Home'],
+    ['HOA / common areas', 'HOA / common areas'],
+    ['Apartment complex', 'Apartment complex'],
+    ['Retail or office', 'Retail or office'],
+    ['Rental home(s)', 'Rental home(s)'],
+    ['Other', 'Other']
+  ])
+  // The first option carries required
+  expect(form.querySelector('[name="property_type"]').required).toBe(true)
+  expect(form.querySelectorAll('[name="property_type"][required]')).toHaveLength(1)
+})
+
+test('the email gets the visible label text for every option', async () => {
+  for (const type of ['Home', 'HOA / common areas', 'Apartment complex', 'Retail or office', 'Rental home(s)', 'Other']) {
+    const { form } = setup()
+    fill(form, { ...valid, property_type: type })
+    await submit(form)
+    expect(sent().property_type).toBe(type)
+  }
+})
+
+test.each([
+  ['Home', 'Home'], ['HOA', 'HOA / common areas'], ['Commercial', 'Retail or office'], ['Rental', 'Rental home(s)'],
+  ['commercial', 'Retail or office'], ['Apartment complex', 'Apartment complex']
+])('old link ?property_type=%s preselects %s', (query, expected) => {
+  const { form } = setup({ search: '?property_type=' + query })
+  expect(form.querySelector('[name="property_type"]:checked').value).toBe(expected)
+})
+
+test('?property_type=Home preselects Home', () => {
+  const { form } = setup({ search: '?property_type=Home' })
+  expect(form.querySelector('[name="property_type"]:checked').value).toBe('Home')
+})
+
+test('Apartment complex and Rental home(s) reach the Worker as property_type', async () => {
+  for (const type of ['Apartment complex', 'Rental home(s)']) {
+    const { form } = setup()
+    fill(form, { ...valid, property_type: type })
+    await submit(form)
+    expect(sent().property_type).toBe(type)
+  }
 })
 
 test('tooFast compares against the fill time', () => {

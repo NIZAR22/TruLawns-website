@@ -22,3 +22,5 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+# Full-size photo originals (not committed)
+/site/img/originals/

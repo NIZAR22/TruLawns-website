@@ -15,6 +15,7 @@ What can move into nizar-starter-site as-is, and what belongs to Tru Lawns.
 | `site/js/mbs-form.js` | Copied unchanged from NIZAR22/mbs-forms (`frontend/mbs-form.js`). Sends the form to the Worker. Update it by copying it again, never by editing it here. |
 | `tests/quote-form.spec.js` | Runs the real `mbs-form.js` with a fake fetch: checks the exact fields sent, the contact-method rules, and that nothing is sent before Turnstile or within 3 seconds. Reads the markup from `site/partials/quote-form.html`; the expected client id and field names are the client's. |
 | `site/icons/*.svg` | 24px icon set with a 2px stroke. |
+| Footer credit (`credit` in `site.config.js`, `.site-footer__credit` in `site.css`, `utmUrl` helper in `build/build.js`, credit block in `site/partials/footer.html`) | The "Designed and cared for by Made By Sadegh" line. Carry it to every client site and change only the config: `credit: { text, name, url, utmSource }` (`utmSource` is the client's, e.g. `trulawnsfl`). The link gets `utm_source`, `utm_medium=footer` and `utm_campaign=credit`, `rel="noopener nofollow"` and a hidden "(opens in a new tab)". Set `credit` to `null` or remove it to render nothing. On phones the footer's bottom padding clears the fixed contact bar via `--bar-height`, so keep that variable. The test is "the footer credit links out…" in `tests/build.spec.js`. |
 | `.eslintrc.js`, the `package.json` scripts, `.github/workflows/deploy.yml` | Tooling; the workflow names the preview folder and repository variables. |
 
 ## Client-specific (replace for each client)

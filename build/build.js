@@ -138,12 +138,13 @@ function loadData () {
 
 /**
  * Turns every image in site/img into WebP at the configured widths (never
- * wider than the original) and returns what the {{img}} helper needs
+ * wider than the original) and returns what the {{img}} helper needs. Images
+ * named in jpgFallback also get a full-size JPG for browsers without WebP.
  */
-async function buildImages (widths) {
+async function buildImages (widths, jpgFallback = []) {
   const sharp = require('sharp')
   const manifest = {}
-  for (const file of list(path.join(SITE, 'img'), f => /\.(jpe?g|png|webp)$/i.test(f))) {
+  for (const file of list(path.join(SITE, 'img'), f => /\.(jpe?g|png|webp)$/i.test(f) && !/[\\/]originals[\\/]/.test(f))) { // originals/ holds uncommitted full-size sources
     const name = path.basename(file).replace(/\.\w+$/, '')
     const meta = await sharp(file).metadata()
     const sizes = [...new Set(widths.filter(w => w < meta.width).concat(Math.min(meta.width, Math.max(...widths))))].sort((a, b) => a - b)
@@ -154,6 +155,11 @@ async function buildImages (widths) {
       variants.push({ url: out, width: info.width, height: info.height })
     }
     manifest[name] = { variants, width: meta.width, height: meta.height }
+    if (jpgFallback.includes(name)) {
+      const url = `img/${name}.jpg`
+      await sharp(file).resize({ width: sizes[sizes.length - 1] }).jpeg({ quality: 74, mozjpeg: true }).toFile(path.join(OUT, url))
+      manifest[name].jpg = url
+    }
   }
   return manifest
 }
@@ -202,6 +208,15 @@ function makeHelpers ({ images, scripts, icons }) {
     /** {{link "/residential/"}}: internal URL with the base path */
     link: ([url]) => escapeHtml(link(url)),
 
+    /** {{utmUrl credit.url credit.utmSource}}: the URL with utm_source, utm_medium=footer and utm_campaign=credit */
+    utmUrl: ([url, source]) => {
+      const u = new URL(url)
+      u.searchParams.set('utm_source', source || 'site')
+      u.searchParams.set('utm_medium', 'footer')
+      u.searchParams.set('utm_campaign', 'credit')
+      return escapeHtml(u.href)
+    },
+
     /** {{current "/residential/"}}: aria-current="page" on the page's own nav link */
     current: ([url], hash, data) => data.page.path === url ? ' aria-current="page"' : '',
 
@@ -220,9 +235,10 @@ function makeHelpers ({ images, scripts, icons }) {
       if (alt === undefined) throw new Error(`{{img ${name}}}: alt="…" is required (alt="" for decoration)`)
       const largest = image.variants[image.variants.length - 1]
       const srcset = image.variants.map(v => `${link(v.url)} ${v.width}w`).join(', ')
+      const responsive = image.variants.length > 1 ? `srcset="${srcset}" sizes="${escapeHtml(sizes)}"` : ''
       const attrs = [
-        `src="${link(largest.url)}"`,
-        image.variants.length > 1 ? `srcset="${srcset}" sizes="${escapeHtml(sizes)}"` : '',
+        `src="${link(image.jpg || largest.url)}"`,
+        image.jpg ? '' : responsive,
         `width="${largest.width}" height="${largest.height}"`,
         `alt="${escapeHtml(alt)}"`,
         className ? `class="${escapeHtml(className)}"` : '',
@@ -232,7 +248,11 @@ function makeHelpers ({ images, scripts, icons }) {
             ? 'decoding="async"'
             : 'loading="lazy" decoding="async"'
       ].filter(Boolean)
-      return `<img ${attrs.join(' ')}>`
+      const tag = `<img ${attrs.join(' ')}>`
+      // With a JPG fallback, WebP goes in a <source> and the JPG in the <img>
+      return image.jpg
+        ? `<picture><source type="image/webp" ${responsive || `srcset="${link(largest.url)}"`}>${tag}</picture>`
+        : tag
     },
 
     /** {{imgUrl name}}: absolute URL of an image's largest WebP (for meta tags) */
@@ -359,7 +379,7 @@ async function build () {
   fs.mkdirSync(OUT, { recursive: true })
 
   fs.mkdirSync(path.join(OUT, 'img'), { recursive: true })
-  const images = await buildImages((config.build && config.build.imageWidths) || [480, 800, 1200])
+  const images = await buildImages((config.build && config.build.imageWidths) || [480, 800, 1200], (config.build && config.build.jpgFallback) || [])
   const scripts = await buildScripts()
   const css = buildCss()
   const inlineCss = !config.build || config.build.inlineCss !== false

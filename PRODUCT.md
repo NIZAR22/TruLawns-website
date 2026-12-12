@@ -21,7 +21,7 @@ Success means it ranks at the top of Google for local residential searches ("law
 
 ## Positioning
 
-An owner-operated local crew: the person you talk to is the person responsible for the work. Residential and commercial work are both core, not one bolted onto the other.
+A local team that sells communication, consistency and on-site management. The client does not want to be the face of the business: no owner name, "owner" or founder anywhere on the site, and no absolute promises (same crew every time, every job inspected, guaranteed). Residential and commercial work are both core, not one bolted onto the other.
 
 ## Operating Context
 
@@ -55,10 +55,10 @@ An owner-operated local crew: the person you talk to is the person responsible f
 
 ## Evidence on Hand
 
-- **Licensed and insured:** confirmed by the owner; may be stated.
+- **Insured:** confirmed; state "Insured" only. The business is licensed but the client does not want licensing marketed.
 - **Reviews:** 7 five-star customer reviews copied word for word from Tru Lawns' previous website (`src/config/reviews.js`). Show them as written. Do not add an aggregateRating or a review count to structured data.
 - **Photos:** a crew photo (three crew members in red shirts on a lawn with an Oak Grove HOA Yard of the Month sign, `src/assets/services.jpg`), a front-lawn photo (`src/assets/hero.jpg`), a logo banner (`src/assets/hero-banner.jpg`), logos (`src/assets/logo*.png|jpg`).
-- **Absent, never to be invented:** number of customers, awards or certifications beyond licensed and insured, named commercial clients, pricing, response-time guarantees. Use `[TIM: ...]` placeholders.
+- **Absent, never to be invented:** number of customers, awards or certifications, named commercial clients, pricing, response-time guarantees. Use `[TIM: ...]` placeholders.
 
 ## Product Principles
 
