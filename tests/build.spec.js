@@ -130,7 +130,8 @@ test('confirmed facts show on the pages; contracts are never mentioned', () => {
   }
   expect(text(pages['/commercial/'])).toContain('Schedules set around your property')
   for (const html of Object.values(pages)) {
-    expect(text(html)).not.toMatch(/contract|agreement|\d+ years/i)
+    // Tim's residential copy says "no contracts ever"; no other contract wording is allowed
+    expect(text(html).replace(/no contracts( ever)?/gi, '')).not.toMatch(/contract|agreement|\d+ years/i)
     expect(text(html)).not.toMatch(/confirm towns|business hours|years in business|mowing schedule|visit frequency|contract terms/)
   }
 })
@@ -239,9 +240,8 @@ test('home hero: banner, headline, trust line, Free Estimate as the one button, 
   const actions = html.match(/<div class="hero__actions">[\s\S]*?<\/div>/)[0]
   expect(actions.match(/<a /g)).toHaveLength(1)
   expect((html.match(/<h1[\s>]/g) || []).length).toBe(1)
-  // The crew photo sits below the themes section, lazy-loaded
-  expect(html.indexOf('crew-hoa-yard')).toBeGreaterThan(html.indexOf('id="why-heading"'))
-  expect(html.match(/<img[^>]*crew-hoa-yard[^>]*>/)[0]).toContain('loading="lazy"')
+  // The crew / Yard of the Month photo is gone
+  expect(html).not.toContain('crew-hoa-yard')
 })
 
 // The whole page source: text, meta descriptions, alt text and structured data

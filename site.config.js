@@ -174,7 +174,7 @@ module.exports = {
     // copy of photos wider than 1200 (the home banner, 1376px).
     imageWidths: [480, 800, 1200, 1600],
     // Images in site/img that also get a JPG copy for browsers without WebP
-    jpgFallback: ['hero-banner'],
+    jpgFallback: ['hero-banner', 'residential', 'commercial'],
     // Put the CSS inside each page: fastest first paint for a small site
     inlineCss: true
   }

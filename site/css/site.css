@@ -415,9 +415,6 @@ mark.placeholder {
 @media (min-width: 48em) { .why__list { grid-template-columns: repeat(3, 1fr); } }
 
 /* Crew photo, lower on the home page */
-.crew__photo { max-width: 52rem; margin: 0 auto; text-align: center; }
-.crew__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); }
-.crew__photo figcaption { margin-top: 0.75rem; color: var(--ink-soft); font-size: 0.9375rem; }
 
 /* ---- Service lists -------------------------------------------------------- */
 

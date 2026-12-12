@@ -144,7 +144,7 @@ function loadData () {
 async function buildImages (widths, jpgFallback = []) {
   const sharp = require('sharp')
   const manifest = {}
-  for (const file of list(path.join(SITE, 'img'), f => /\.(jpe?g|png|webp)$/i.test(f))) {
+  for (const file of list(path.join(SITE, 'img'), f => /\.(jpe?g|png|webp)$/i.test(f) && !/[\\/]originals[\\/]/.test(f))) { // originals/ holds uncommitted full-size sources
     const name = path.basename(file).replace(/\.\w+$/, '')
     const meta = await sharp(file).metadata()
     const sizes = [...new Set(widths.filter(w => w < meta.width).concat(Math.min(meta.width, Math.max(...widths))))].sort((a, b) => a - b)
