@@ -17,7 +17,7 @@ What can move into nizar-starter-site as-is, and what belongs to Tru Lawns.
 | `site/icons/*.svg` | 24px icon set with a 2px stroke. |
 | `playwright.config.js`, `e2e/helpers.js`, `e2e/quote-form.spec.js`, `npm run test:e2e`, `applyE2eTurnstileKey` in `build/build.js`, the "Turnstile test key" tests in `tests/build.spec.js` | Automated end-to-end tests for the quote form (Playwright, 375px and 1280px) against a Cloudflare preview. The build swaps in Cloudflare's always-pass TEST Turnstile key (`1x00000000000000000000AA`) when `E2E_TURNSTILE_TEST_KEY=1`, and refuses to for `main`; the mbs-forms Worker then answers preview-origin posts as a **dry run** (`{ok, dryRun, delivered, blocked, alert}`) and emails nothing. For a new client: (1) add the client's preview host and suffix to `previewHosts`/`previewSuffixes` in the mbs-forms `clients.js`, (2) set `E2E_TURNSTILE_TEST_KEY=1` for Preview builds only, (3) change the expected labels, field names and `client_id` in the spec to the client's form (the option list, validation messages and services are Tru Lawns'; the helpers, throttle and spam-trap cases carry over), (4) keep the branch-name trigger (`e2e-tests`) or drop it. Run it against a branch preview before every merge to main. |
 | Footer credit (`credit` in `site.config.js`, `.site-footer__credit` in `site.css`, `utmUrl` helper in `build/build.js`, credit block in `site/partials/footer.html`) | The "Designed and cared for by Made By Sadegh" line. Carry it to every client site and change only the config: `credit: { text, name, url, utmSource }` (`utmSource` is the client's, e.g. `trulawnsfl`). The link gets `utm_source`, `utm_medium=footer` and `utm_campaign=credit`, `rel="noopener nofollow"` and a hidden "(opens in a new tab)". Set `credit` to `null` or remove it to render nothing. On phones the footer's bottom padding clears the fixed contact bar via `--bar-height`, so keep that variable. The test is "the footer credit links out…" in `tests/build.spec.js`. |
-| `.eslintrc.js`, the `package.json` scripts, `.github/workflows/deploy.yml` | Tooling; the workflow names the preview folder and repository variables. |
+| `.eslintrc.js`, the `package.json` scripts | Tooling. Hosting is Cloudflare Pages only; there is no deploy workflow. |
 
 ## Client-specific (replace for each client)
 
@@ -47,7 +47,7 @@ Done on the `mbs-forms` branch, December 2026. madebysadegh.work has the Vue ver
 **Removed**
 - The EmailJS REST call, the reCAPTCHA v2 widget and its lazy loader, and the Turnstile "hook" comment from `quote-form.js`.
 - The client-side honeypot (`website` field), the 60-second repeat lock (localStorage) and the link/name content checks. The Worker does all of these, and the lock could block a real second request.
-- `forms.quote.emailjs.*` and `recaptchaSiteKey` from `site.config.js`, the `env()` helper that read them from `.env` or `VUE_APP_*`, and the env vars in `.github/workflows/deploy.yml`.
+- `forms.quote.emailjs.*` and `recaptchaSiteKey` from `site.config.js`, the `env()` helper that read them from `.env` or `VUE_APP_*`.
 - From `build/build.js`: `resolveForms`, the "keys still need setting" refusal, `--allow-todo` and the reCAPTCHA test key.
 
 **Added**

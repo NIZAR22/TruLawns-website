@@ -264,6 +264,18 @@ describe('Turnstile test key (form tests only)', () => {
   })
 })
 
+test('every page has a canonical link on the production domain; *.pages.dev is noindex', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    expect(html).toContain(`<link rel="canonical" href="https://trulawnsfl.com${url}">`)
+  }
+  const headers = fs.readFileSync(path.join(out, '_headers'), 'utf8')
+  expect(headers).toMatch(/https:\/\/:project\.pages\.dev\/\*\n {2}X-Robots-Tag: noindex/)
+  expect(headers).toMatch(/https:\/\/:version\.:project\.pages\.dev\/\*\n {2}X-Robots-Tag: noindex/)
+  const four = fs.readFileSync(path.join(out, '404.html'), 'utf8')
+  expect(four).toContain('<link rel="canonical" href="https://trulawnsfl.com/404.html">')
+  expect(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')).not.toMatch(/pages\.dev|404/)
+})
+
 test('the email on every page is info@trulawnsfl.com (header, footer, contact bar)', () => {
   for (const [url, html] of Object.entries(pages)) {
     expect([url, html.includes('href="mailto:info@trulawnsfl.com"')]).toEqual([url, true])
