@@ -221,7 +221,7 @@ test('the footer credit links out with rel and UTM parameters, and renders nothi
     expect(url.origin + url.pathname).toBe('https://madebysadegh.work/')
     expect(Object.fromEntries(url.searchParams)).toEqual({ utm_source: 'trulawnsfl', utm_medium: 'footer', utm_campaign: 'credit' })
     expect(html).toContain('Designed and cared for by')
-    expect(html.match(/<div class="wrap site-footer__credit">[\s\S]*?<\/p>/)[0]).not.toContain('Palm Bay')
+    expect(html.match(/<p class="site-footer__credit">[\s\S]*?<\/p>/)[0]).not.toContain('Palm Bay')
     expect(html).toMatch(/Made By Sadegh<span class="visually-hidden"> \(opens in a new tab\)<\/span>/)
   }
   const footer = fs.readFileSync(path.join(__dirname, '../site/partials/footer.html'), 'utf8')
@@ -269,5 +269,19 @@ test('no licensing claims, owner name, founder or absolute promises on any page'
   for (const [url, html] of Object.entries(pages)) {
     const found = html.match(/licens|\bTim\b|Jackson|\bowner|founder|same crew|every job|guarantee/gi)
     expect([url, found]).toEqual([url, null])
+  }
+})
+
+test('footer: Facebook is in the brand column under Insured; the bottom row holds only the copyright and the credit', () => {
+  for (const html of Object.values(pages)) {
+    const footer = html.slice(html.indexOf('<footer'))
+    const brand = footer.match(/<div class="site-footer__brand">[\s\S]*?<\/div>/)[0]
+    expect(brand.indexOf('Insured')).toBeGreaterThan(-1)
+    expect(brand.indexOf('on Facebook')).toBeGreaterThan(brand.indexOf('Insured'))
+    expect(brand).toMatch(/rel="noopener" target="_blank">[\s\S]*Tru Lawns on Facebook<span class="visually-hidden"> \(opens in a new tab\)/)
+    const base = footer.match(/<div class="wrap site-footer__base">[\s\S]*?<\/div>/)[0]
+    expect(base).not.toContain('Facebook')
+    expect(base.match(/<p[ >]/g)).toHaveLength(2)
+    expect(base.indexOf('© ')).toBeLessThan(base.indexOf('Designed and cared for by'))
   }
 })
