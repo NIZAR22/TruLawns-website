@@ -52,7 +52,7 @@ test('structured data is a LocalBusiness with both services and no street addres
     expect(business).toMatchObject({ name: 'Tru Lawns', telephone: '+13215497011', email: 'info@trulawnsfl.com', url: `${config.site.url}/` })
     expect(business.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Palm Bay', addressRegion: 'FL', addressCountry: 'US' })
     expect(business.areaServed.map(a => a.name)).toEqual(
-      ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar', 'Indialantic', 'Melbourne Beach', 'Satellite Beach', 'Indian Harbour Beach'].map(t => `${t}, FL`))
+      ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar', 'Indialantic', 'Melbourne Beach'].map(t => `${t}, FL`))
     expect(business.openingHoursSpecification).toEqual([{
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
