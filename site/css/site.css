@@ -131,7 +131,7 @@ main:focus { outline: none; }
 .note { color: var(--ink-soft); margin-top: 2rem; max-width: 46em; }
 
 .crumbs { font-size: 0.9375rem; margin-bottom: 1rem; color: inherit; opacity: 0.92; }
-.crumbs a { color: inherit; }
+.crumbs a { color: inherit; display: inline-block; padding: 0.65rem 0.25rem; margin: -0.65rem -0.25rem; } /* 44px tap row without moving the line */
 
 .break-at { overflow-wrap: anywhere; }
 .nowrap { white-space: nowrap; }
@@ -660,6 +660,7 @@ mark.placeholder {
 .contact-facts dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
 .contact-facts dt .icon { color: var(--mower); width: 1.15em; height: 1.15em; }
 .contact-facts dd { margin: 0 0 0 1.65rem; }
+.contact-facts dd a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .contact-page__quote { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 1.1875rem; font-weight: 600; }
 
 @media (min-width: 64em) {
