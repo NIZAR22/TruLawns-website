@@ -79,3 +79,17 @@ PRODUCT.md         who the site is for and what it must never claim
 DESIGN.md          colors, type, components
 TEMPLATE-NOTES.md  what's reusable for other client sites
 ```
+
+## End-to-end tests for the quote form (run before every merge to main)
+
+Before merging any branch to `main`, push it, wait for its Cloudflare preview, and run:
+
+```
+E2E_URL=https://<branch>.trulawns-website.pages.dev npm run test:e2e
+```
+
+All cases must pass. `npm run test:e2e` drives the real quote form in Chrome (Playwright) at 375px and 1280px against a **preview** address, never the live site. It covers the entry links, every property type with every contact method, services and odd characters in the message, the 10 blocking validation cases and the spam traps (about 94 cases, a few minutes).
+
+- **Test key:** the preview must be built with Cloudflare's always-pass **test** Turnstile key (`1x00000000000000000000AA`), or the form can't get a token. The build uses it when `E2E_TURNSTILE_TEST_KEY=1` is set, or when Cloudflare builds the `e2e-tests` branch. For other branches, set `E2E_TURNSTILE_TEST_KEY=1` under Cloudflare Pages, Settings, Environment variables, **Preview only** (never Production). The build refuses to use the test key for `main` (or with `NODE_ENV=production`), and the tests refuse to run unless the page carries the test key, so the live form can't be affected either way. A normal `main` build uses the real key.
+- **Nothing is emailed:** for preview origins with the test token the mbs-forms Worker answers `{ok: true, dryRun: true, delivered: true|false, blocked: "<reason>", alert: {...}}` and sends nothing. The tests check those replies. The Worker must be the version with dry-run mode, and this site's preview host (`*.trulawns-website.pages.dev`) must be in its client entry.
+- The Worker allows 60 dry-run posts a minute, so the suite spaces its posts about 1.2 seconds apart.

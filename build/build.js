@@ -122,7 +122,27 @@ function loadConfig () {
   if (!/^https:\/\/[^/]+$/.test(config.site.url)) {
     throw new Error('site.url must be the https address with no trailing slash, e.g. https://example.com')
   }
+  applyE2eTurnstileKey(config)
   return config
+}
+
+/**
+ * For the automated form tests only: swaps in Cloudflare's always-pass TEST
+ * Turnstile key (it hands out a dummy token the mbs-forms Worker accepts as a
+ * dry run on preview origins). On when E2E_TURNSTILE_TEST_KEY=1, or when
+ * Cloudflare Pages builds the "e2e-tests" branch. Refuses to build for the
+ * production branch, so it can never reach trulawnsfl.com.
+ */
+const E2E_TURNSTILE_TEST_KEY = '1x00000000000000000000AA'
+function applyE2eTurnstileKey (config) {
+  const branch = process.env.CF_PAGES_BRANCH || ''
+  const wanted = process.env.E2E_TURNSTILE_TEST_KEY === '1' || branch === 'e2e-tests'
+  if (!wanted) return
+  if (branch === 'main' || branch === 'master' || process.env.NODE_ENV === 'production') {
+    throw new Error('E2E_TURNSTILE_TEST_KEY is set on a production build (branch "' + branch + '"). Remove it: the test key must never ship to the live site.')
+  }
+  config.forms.quote.turnstileSiteKey = E2E_TURNSTILE_TEST_KEY
+  warn('Turnstile TEST key is in this build (form tests only). Do not deploy it to trulawnsfl.com.')
 }
 
 function loadData () {
