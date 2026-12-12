@@ -91,7 +91,8 @@ module.exports = {
 
     // Towns served, in the order shown (confirmed by Tim). If
     // areaServedConfirmed is false, areaServedNote shows next to the list.
-    areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar'],
+    // CONFIRM WITH TIM: also Satellite Beach / Indian Harbour Beach?
+    areaServed: ['Palm Bay', 'West Melbourne', 'Melbourne', 'Eau Gallie', 'Bayside Lakes', 'Malabar', 'Lockmar', 'Indialantic', 'Melbourne Beach'],
     areaServedConfirmed: true,
     // e.g. '[CLIENT: confirm towns]'; empty here because the list is confirmed
     areaServedNote: '',
