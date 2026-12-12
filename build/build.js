@@ -208,6 +208,15 @@ function makeHelpers ({ images, scripts, icons }) {
     /** {{link "/residential/"}}: internal URL with the base path */
     link: ([url]) => escapeHtml(link(url)),
 
+    /** {{utmUrl credit.url credit.utmSource}}: the URL with utm_source, utm_medium=footer and utm_campaign=credit */
+    utmUrl: ([url, source]) => {
+      const u = new URL(url)
+      u.searchParams.set('utm_source', source || 'site')
+      u.searchParams.set('utm_medium', 'footer')
+      u.searchParams.set('utm_campaign', 'credit')
+      return escapeHtml(u.href)
+    },
+
     /** {{current "/residential/"}}: aria-current="page" on the page's own nav link */
     current: ([url], hash, data) => data.page.path === url ? ' aria-current="page"' : '',
 

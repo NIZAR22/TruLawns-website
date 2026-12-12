@@ -37,4 +37,9 @@
     <p>© {{year}} {{business.name}}, {{business.address.city}}, {{business.address.region}}</p>
     {{#if business.profiles.facebook}}<p><a href="{{business.profiles.facebook}}" rel="noopener" target="_blank">{{icon facebook}} {{business.name}} on Facebook<span class="visually-hidden"> (opens in a new tab)</span></a></p>{{/if}}
   </div>
+  {{#if credit}}
+  <div class="wrap site-footer__credit">
+    <p>{{credit.text}} <a href="{{utmUrl credit.url credit.utmSource}}" rel="noopener nofollow" target="_blank">{{credit.name}}<span class="visually-hidden"> (opens in a new tab)</span></a>{{#if credit.location}}<span class="site-footer__credit-where"> · {{credit.location}}</span>{{/if}}</p>
+  </div>
+  {{/if}}
 </footer>

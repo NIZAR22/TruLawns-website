@@ -212,6 +212,25 @@ test('no [TIM: ...] placeholder is left on any page', () => {
   }
 })
 
+test('the footer credit links out with rel and UTM parameters, and renders nothing without config', () => {
+  for (const html of Object.values(pages)) {
+    const link = html.match(/<a href="([^"]*)" rel="([^"]*)" target="_blank">Made By Sadegh/)
+    expect(link).not.toBeNull()
+    expect(link[2]).toBe('noopener nofollow')
+    const url = new URL(link[1].replace(/&amp;/g, '&'))
+    expect(url.origin + url.pathname).toBe('https://madebysadegh.work/')
+    expect(Object.fromEntries(url.searchParams)).toEqual({ utm_source: 'trulawnsfl', utm_medium: 'footer', utm_campaign: 'credit' })
+    expect(html).toContain('Designed and cared for by')
+    expect(html).toMatch(/Made By Sadegh<span class="visually-hidden"> \(opens in a new tab\)<\/span>/)
+  }
+  const footer = fs.readFileSync(path.join(__dirname, '../site/partials/footer.html'), 'utf8')
+  const base = { business: { areaServed: [], address: {}, phone: {}, profiles: {} }, data: {}, page: { path: '/' } }
+  const helpers = { year: () => '2026', link: ([u]) => u, icon: () => '', utmUrl: ([u]) => u }
+  const partials = { hours: '' }
+  expect(render(footer, { ...base, credit: null }, { partials, helpers })).not.toContain('site-footer__credit')
+  expect(render(footer, base, { partials, helpers })).not.toContain('site-footer__credit')
+})
+
 test('the email on every page is info@trulawnsfl.com (header, footer, contact bar)', () => {
   for (const [url, html] of Object.entries(pages)) {
     expect([url, html.includes('href="mailto:info@trulawnsfl.com"')]).toEqual([url, true])
